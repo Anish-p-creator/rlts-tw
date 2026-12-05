@@ -58,6 +58,17 @@ For a real site, set `MODE=live` (see [`backend/.env.example`](backend/.env.exam
 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)) and keep `REMEDIATION_MODE=dryrun` during the
 shadow phase.
 
+## PDFs (in [`pdf/`](pdf/))
+| File | Contents |
+|---|---|
+| `1_Paper_Draft_IEEE.pdf` | 4-page IEEE conference draft with dashboard figures and results |
+| `2_Draft_Provisional_Patent_Specification.pdf` | Form-2 style draft provisional specification with 6 drawings and draft claims (for a patent agent) |
+| `3_Patent_and_Publication_Scope.pdf` | What can be patented or published, prior art, venues, IP/ownership checklist |
+| `4_Technical_Report.pdf` | Architecture, algorithms, full evaluation tables, security, API |
+| `5_Dashboard_Walkthrough.pdf` | Captioned screenshots: silent engine stall, detected, diagnosed, approved fix, verified recovery |
+
+Rebuild with `bash tools/pdf/build.sh` (needs pandoc, a TeX Live with IEEEtran/TikZ/pgfplots, and Playwright).
+
 ## Documentation
 - [Patent and publication scope](docs/PATENT_AND_PUBLICATION_SCOPE.md): **read this before making the repository public**
 - [Architecture](docs/ARCHITECTURE.md) · [Algorithms](docs/ALGORITHMS.md) · [Evaluation](docs/EVALUATION.md) · [API](docs/API.md) · [Security and privacy](docs/SECURITY_AND_PRIVACY.md)

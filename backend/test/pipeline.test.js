@@ -57,3 +57,14 @@ test('dry-run mode never executes', () => {
   const { rem } = run({ fault: 'mosquitto-acl', mode: 'dryrun', ticks: 450 });
   assert.equal(rem.history.filter((h) => h.executedAt).length, 0);
 });
+
+test('verification credits a fix that restores function despite a post-restart CPU spike', async () => {
+  const { sim, rem, eng } = run({ fault: 'engine-stall', mode: 'approve', ticks: 380 });
+  const p = [...rem.pending.values()].find((x) => x.component === 'rtls-engine');
+  assert.ok(p, 'no restart proposal for rtls-engine');
+  const inc = eng.incidents.open.get(p.incidentId);
+  await rem.approve(p.id, 'tester', inc);
+  for (let i = 0; i < 120; i++) { const c = eng.canary.maybeEmit(sim.now); if (c) sim.injectCanary(c); eng.process(sim.step()); await new Promise((r) => setImmediate(r)); }
+  const d = rem.history.find((h) => h.id === p.id);
+  assert.equal(d.status, 'succeeded');
+});

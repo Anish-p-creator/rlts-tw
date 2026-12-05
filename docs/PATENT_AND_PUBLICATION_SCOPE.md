@@ -186,9 +186,11 @@ disk, roll back config, restart container) runs **only if**:
 6. rate limits, cooldowns and human-approval playbooks are respected, and every action is
    verified afterwards and recorded in a hash-chained audit log.
 
-**Evidence.** Closed-loop simulation: see `experiments/results/summary-test.md`. Before guards
-3–5 were added, 11 of 56 executed actions on the held-out split hit a non-root component; with
-them, the quick split has 0 wrong-target actions.
+**Evidence.** Closed-loop simulation on the held-out seeds (`experiments/results/summary-test.md`):
+57 of 110 faults mitigated without a human. 2 of 59 executed actions hit a non-root component,
+against 11 of 56 before guards 3–5 were added. Data-changing actions were always escalated. A
+live dashboard demonstration (`pdf/5_Dashboard_Walkthrough.pdf`) shows an approved restart being
+verified by functional health and the incident resolving.
 
 **Prior art to check.** Auto-remediation and runbook automation patents (search:
 *automated remediation confidence threshold blast radius*); safe-RL and "change risk" scoring.

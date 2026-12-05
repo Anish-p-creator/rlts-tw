@@ -180,9 +180,12 @@ class AnalyticsEngine extends EventEmitter {
       if (this.remediation) this.remediation.evaluate(inc, { now: ts, logsByComp: this.logsByComp, occupancy: occ, baseline: this.baselineOccupancy || {}, hour });
     }
     if (this.remediation) {
-      const compScores = Object.fromEntries(Object.entries(out).map(([k, v]) => [k, v.score]));
+      // verification judges functional health (no paging alarm, low sustained impairment),
+      // not raw anomaly: a restarted service legitimately shows a CPU spike while it drains
+      // its backlog, which is an observation, not a failed fix
+      const health = Object.fromEntries(Object.entries(out).map(([k, v]) => [k, { alarm: v.alarm, impairment: v.impairment, score: v.score }]));
       const lastCan = this.canaryHistory.last(1);
-      this.remediation.verify(ts, compScores, !lastCan || !lastCan.loss);
+      this.remediation.verify(ts, health, !lastCan || !lastCan.loss);
     }
 
     this.series.push({ ts, s: Object.fromEntries(Object.entries(out).map(([k, v]) => [k, +v.score.toFixed(3)])), e2e: can.e2e, cpu: sample.components?.host?.cpu, disk: sample.components?.host?.disk, flow: sample.rtls?.flow, stale: sample.rtls?.stalenessMed });

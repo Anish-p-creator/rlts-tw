@@ -134,12 +134,17 @@ class RemediationEngine extends EventEmitter {
     return d;
   }
 
-  /** Closed-loop verification. compScores: current component scores, canaryLoss: {comp:0/1}. */
-  verify(now, compScores, canaryHealthy) {
+  /**
+   * Closed-loop verification. health: {component: {alarm, impairment}} (a bare number is read
+   * as an anomaly score, for backward compatibility); canaryHealthy: last canary got through.
+   */
+  verify(now, health, canaryHealthy) {
     const done = [];
     for (const d of this.verifying) {
       if (now < d.verifyAt || d.status === 'executing') continue;
-      const healthy = (compScores[d.component] ?? 0) < 0.3 && canaryHealthy;
+      const h = health[d.component];
+      const fnOk = typeof h === 'number' || h === undefined ? (h ?? 0) < 0.3 : !h.alarm && (h.impairment ?? 0) < (this.cfg.verifyMaxImpairment ?? 0.15);
+      const healthy = fnOk && canaryHealthy;
       d.status = healthy ? 'succeeded' : 'failed-verification';
       d.verifiedAt = now;
       const post = this.posterior[d.playbook]; if (healthy) post[0]++; else post[1]++;

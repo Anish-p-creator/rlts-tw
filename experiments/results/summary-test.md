@@ -1,25 +1,25 @@
 # Evaluation results — split `test`
 
-Seeds: 101–130 (30); 11 fault types × 30 seeds = 330 faulty runs; 60 fault-free runs (half with a benign shift-change workload surge). Generated 2026-12-05 in 240s. **All data are from the digital-twin simulator** (see docs/EVALUATION.md for threats to validity).
+Seeds: 101–130 (30); 11 fault types × 30 seeds = 330 faulty runs; 60 fault-free runs (half with a benign shift-change workload surge). Generated 2026-12-05 in 239s. **All data are from the digital-twin simulator** (see docs/EVALUATION.md for threats to validity).
 
 ## Detection
 
 | Method | Recall | Recall (silent faults) | Recall (loud faults) | Mean delay s [95% CI] | Median delay s | False alarms / h | Fault-free runs with ≥1 FA |
 |---|---|---|---|---|---|---|---|
-| P-full | 96.4% | 100.0% | 94.3% | 20.7 [17.5, 24.0] | 8.5 | 0.42 | 1.7% |
-| P-no-logs | 96.4% | 100.0% | 94.3% | 21.0 [17.9, 24.6] | 10.0 | 0.00 | 0.0% |
-| P-no-integrity | 78.2% | 50.0% | 94.3% | 20.4 [16.6, 24.5] | 7.0 | 0.42 | 1.7% |
-| P-no-canary | 96.4% | 100.0% | 94.3% | 20.7 [17.5, 24.4] | 8.5 | 0.42 | 1.7% |
+| P-full | 96.4% | 100.0% | 94.3% | 20.7 [17.3, 24.3] | 8.5 | 0.42 | 1.7% |
+| P-no-logs | 96.4% | 100.0% | 94.3% | 21.0 [17.8, 24.6] | 10.0 | 0.00 | 0.0% |
+| P-no-integrity | 78.2% | 50.0% | 94.3% | 20.4 [16.3, 24.7] | 7.0 | 0.42 | 1.7% |
+| P-no-canary | 96.4% | 100.0% | 94.3% | 20.7 [17.6, 24.4] | 8.5 | 0.42 | 1.7% |
 | P-no-integrity-no-canary | 78.2% | 50.0% | 94.3% | 20.4 [16.6, 24.4] | 7.0 | 0.42 | 1.7% |
-| P-rca-score-only | 96.4% | 100.0% | 94.3% | 20.7 [17.5, 24.4] | 8.5 | 0.42 | 1.7% |
-| P-rca-plain-ppr | 96.4% | 100.0% | 94.3% | 20.7 [17.7, 24.2] | 8.5 | 0.42 | 1.7% |
-| P-persistence-1 | 96.4% | 100.0% | 94.3% | 19.7 [16.3, 23.3] | 7.0 | 0.42 | 1.7% |
-| P-no-anticipation | 87.3% | 100.0% | 80.0% | 22.4 [19.2, 25.8] | 7.0 | 0.42 | 1.7% |
-| P-no-clinical-gate | 100.0% | 100.0% | 100.0% | 15.7 [13.5, 18.2] | 6.0 | 24.26 | 93.3% |
+| P-rca-score-only | 96.4% | 100.0% | 94.3% | 20.7 [17.5, 24.0] | 8.5 | 0.42 | 1.7% |
+| P-rca-plain-ppr | 96.4% | 100.0% | 94.3% | 20.7 [17.6, 24.6] | 8.5 | 0.42 | 1.7% |
+| P-persistence-1 | 96.4% | 100.0% | 94.3% | 19.7 [16.2, 23.1] | 7.0 | 0.42 | 1.7% |
+| P-no-anticipation | 87.3% | 100.0% | 80.0% | 22.4 [19.3, 26.1] | 7.0 | 0.42 | 1.7% |
+| P-no-clinical-gate | 100.0% | 100.0% | 100.0% | 15.7 [13.6, 18.2] | 6.0 | 24.26 | 93.3% |
 | B1-liveness (v3 backend) | 9.1% | 0.0% | 14.3% | 0.0 [0.0, 0.0] | 0.0 | 0.00 | 0.0% |
 | B2-static-rules (v3 dashboard) | 22.7% | 0.0% | 35.7% | 160.0 [148.9, 172.8] | 136.0 | 0.00 | 0.0% |
 | B2+-static-rules+SLO | 57.6% | 25.0% | 76.2% | 97.9 [92.7, 103.3] | 104.0 | 0.00 | 0.0% |
-| B3-gaussian-3sigma | 100.0% | 100.0% | 100.0% | 17.3 [13.7, 21.4] | 2.0 | 61.10 | 100.0% |
+| B3-gaussian-3sigma | 100.0% | 100.0% | 100.0% | 17.3 [13.8, 21.3] | 2.0 | 61.10 | 100.0% |
 
 ## Root-cause localisation (detected runs, ranking 10 s after detection)
 
@@ -83,12 +83,12 @@ Seeds: 101–130 (30); 11 fault types × 30 seeds = 330 faulty runs; 60 fault-fr
 | tomcat-memleak | 100.0% | 70.0% | 101.9 | 0.70 | 0 | 5.6 | – |
 | nginx-misconfig | 100.0% | 60.0% | 2.2 | 0.80 | 2 | 1.6 | – |
 | mysql-deadlock | 100.0% | 0.0% | – | 0.00 | 0 | 0.0 | kill-blocking-tx@mysql: playbook requires human approval |
+| mosquitto-crashloop | 100.0% | 80.0% | 30.0 | 0.80 | 0 | 2.4 | – |
 | engine-stall | 100.0% | 80.0% | 33.0 | 0.80 | 0 | 6.4 | – |
 | clickhouse-oom | 100.0% | 80.0% | 43.9 | 0.80 | 0 | 8.0 | – |
-| mosquitto-crashloop | 100.0% | 80.0% | 30.0 | 0.80 | 0 | 2.4 | – |
 | disk-pressure | 100.0% | 100.0% | 14.8 | 1.00 | 0 | 0.0 | – |
 | cpu-saturation | 100.0% | 0.0% | – | 0.00 | 0 | 0.0 | – |
-| rf-interference | 100.0% | 0.0% | – | 0.00 | 0 | 0.0 | – |
 | gateway-silent | 100.0% | 0.0% | – | 0.00 | 0 | 0.0 | reboot-gateway@gw-nicu: root cause ambiguous (margin 0.00 over tomcat) |
+| rf-interference | 100.0% | 0.0% | – | 0.00 | 0 | 0.0 | – |
 
 Overall: 57/110 faults mitigated automatically; 2 of 59 executed actions targeted a non-root component.

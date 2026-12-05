@@ -6,6 +6,8 @@
 \usepackage{booktabs}
 \usepackage{graphicx}
 \usepackage{url}
+\usepackage{pgfplots}
+\pgfplotsset{compat=1.17}
 
 \begin{document}
 
@@ -87,7 +89,18 @@ gateway statistics, new log lines (redacted for PHI and secrets before any proce
 stage observations. Every (component, signal) pair has its own detector. Scores are fused per
 component, a clinical gate decides between paging alarm and silent observation, alarms are grouped
 into incidents, and each open incident is ranked (TA-PPR) and prioritised (CIS). A guarded
-remediation engine then evaluates the incident.
+remediation engine then evaluates the incident. Fig.~\ref{fig:dash} shows the operator view
+during a silent positioning-engine stall.
+
+\begin{figure*}[t]\centering
+\includegraphics[width=0.49\textwidth]{figs/overview-incident.png}\hfill
+\includegraphics[width=0.49\textwidth]{figs/incident-rca.png}
+\caption{Operator dashboard during an injected silent positioning-engine stall (all processes alive).
+Left: P1 banner, Clinical Impact Score 100, live topology with paging alarms and the probable root
+cause (dashed ring); tag freshness has degraded to 27\,s while the canary is lost at the engine.
+Right: TA-PPR ranking with per-candidate evidence, incident timeline and the clinical functions at
+risk with their impairment, urgency, exposure and driving components.}\label{fig:dash}
+\end{figure*}
 
 \section{Detection}\label{sec:detect}
 \textbf{Lagged robust detector.} For signal $x_t$, the baseline is the median $m$ and MAD of a window
@@ -167,13 +180,32 @@ static thresholds; B2+: B2 plus SLO rules; B3: per-signal Gaussian $3\sigma$.
 
 \input{results_table.tex}
 
-\textbf{Results.} Table~\ref{tab:main} summarises the results. B1/B2 miss every silent fault. B3
+\begin{figure}[t]\centering
+\begin{tikzpicture}
+\begin{axis}[width=\columnwidth,height=5.2cm,xmode=log,log origin=infty,xmin=0.06,xmax=400,ymin=0,ymax=112,
+  xlabel={false pages per hour (log; 0 plotted at 0.1)},ylabel={recall (\%)},grid=major,grid style={gray!20},
+  every node near coord/.append style={font=\scriptsize,anchor=west},nodes near coords,point meta=explicit symbolic,
+  tick label style={font=\footnotesize},label style={font=\footnotesize}]
+\addplot[only marks,mark=*,mark size=2.2pt,blue] coordinates {(0.42,96.4)[Sentinel] };
+\addplot[only marks,mark=square*,mark size=2pt,orange,every node near coord/.append style={anchor=north east}] coordinates {(24.3,100)[no gate]};
+\addplot[only marks,mark=square*,mark size=2pt,orange] coordinates {(61.1,100)[3$\sigma$]};
+\addplot[only marks,mark=triangle*,mark size=2.6pt,red] coordinates {(0.1,22.7)[v3 rules] (0.1,57.6)[rules+SLO] (0.1,9.1)[v3 liveness]};
+\addplot[only marks,mark=diamond*,mark size=2.4pt,gray] coordinates {(0.42,78.2)[no integrity/canary]};
+\end{axis}\end{tikzpicture}
+\caption{Recall versus paging load on the held-out split. Only Sentinel combines high recall with a
+paging rate on-call staff can sustain.}\label{fig:tradeoff}
+\end{figure}
+
+\textbf{Results.} Table~\ref{tab:main} and Fig.~\ref{fig:tradeoff} summarise the results. B1/B2 miss every silent fault. B3
 reaches full recall but pages 61 times per hour. \textsc{Sentinel} keeps 96.4\% recall with 0.42
 false pages per hour; the misses are minor CPU saturations (ground truth P3) that the gate
 deliberately does not page. Without integrity and canary signals, silent-fault recall falls to 50\%
 and P1 recall to 75\%. Local evidence and direction priors raise RCA top-1 from 65.4\% (score
 ranking) and 84.3\% (plain PPR) to 94.7\%. Removing the clinical gate cuts mean delay by 5\,s but
-raises false pages to 24 per hour. In closed-loop runs (auto mode, 110 runs), 57 faults were
+raises false pages to 24 per hour. In the live demonstration of Fig.~\ref{fig:dash}, the stall was
+detected about 4\,s after injection; the proposed restart was approved by an operator, executed,
+verified by functional health (a transient CPU peak while the engine drained its backlog was correctly
+not treated as failure) and the incident resolved. In closed-loop runs (auto mode, 110 runs), 57 faults were
 mitigated without a human, 2 of 59 executed actions hit a non-root component, and data-changing
 actions were always escalated.
 

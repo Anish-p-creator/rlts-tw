@@ -1,0 +1,461 @@
+% DRAFT PROVISIONAL SPECIFICATION — for review by a registered patent agent / attorney.
+% Not legal advice. Inventors, applicants and claims must be confirmed by humans (see
+% docs/PATENT_AND_PUBLICATION_SCOPE.md, sections 0.2-0.4).
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{xcolor}
+\usepackage{enumitem}
+\usepackage{fancyhdr}
+\usepackage{titlesec}
+\usepackage{caption}
+\usepackage{float}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,shapes.geometric,fit,calc}
+\usepackage[hidelinks]{hyperref}
+\linespread{1.25}
+\setlength{\parskip}{0.55em}
+\setlength{\parindent}{0pt}
+\pagestyle{fancy}\fancyhf{}
+\lhead{\small DRAFT -- Provisional Specification (Form 2)}
+\rhead{\small Confidential until filed}
+\cfoot{\small \thepage}
+\titleformat{\section}{\normalfont\bfseries\large}{}{0pt}{}
+\newcounter{para}
+\newcommand{\p}{\refstepcounter{para}\noindent[\,\textbf{\thepara}\,]\ }
+\tikzset{box/.style={draw,rounded corners=2pt,align=center,font=\small,minimum height=8mm,inner sep=4pt,fill=white},
+  ar/.style={-{Stealth[length=2.2mm]},thick},
+  dec/.style={draw,diamond,aspect=2.2,align=center,font=\footnotesize,inner sep=1pt,fill=white}}
+
+\begin{document}
+
+\begin{center}
+{\small FORM 2\\ THE PATENTS ACT, 1970 (39 of 1970) \& THE PATENTS RULES, 2003}\\[4pt]
+{\large\bfseries PROVISIONAL SPECIFICATION}\\[2pt]
+{\small (See section 10 and rule 13)}\\[12pt]
+{\Large\bfseries SYSTEM AND METHOD FOR CLINICAL-IMPACT-AWARE MONITORING,\\ SILENT-FAILURE DETECTION AND GUARDED REMEDIATION OF A\\ HOSPITAL REAL-TIME LOCATION SYSTEM}\\[12pt]
+\fbox{\begin{minipage}{0.86\textwidth}\small
+\textbf{Applicant(s):} [Name, nationality, address -- to be completed; see ownership note]\\
+\textbf{Inventor(s):} [Natural persons only -- to be confirmed]\\[4pt]
+\textbf{Status:} Working draft prepared from the TrackerWave Sentinel v4 research prototype.
+It must be reviewed and rewritten by a registered patent agent before filing. Novelty statements
+are hypotheses pending a professional prior-art search. Where the project source code was made
+public before filing, discuss its effect on novelty with the agent.
+\end{minipage}}
+\end{center}
+
+\noindent The following specification describes the invention.
+
+\section{FIELD OF THE INVENTION}
+\p The present invention relates to the monitoring of healthcare information-technology
+infrastructure, and in particular to a system and method for detecting, localising, prioritising
+and remediating faults in a hospital real-time location system (RTLS) comprising location tags,
+zone gateways, a message broker, a positioning engine and data stores, wherein the faults are
+prioritised according to their effect on location-dependent clinical functions.
+
+\section{BACKGROUND OF THE INVENTION}
+\p Hospitals deploy real-time location systems, typically based on Bluetooth Low Energy (BLE),
+to track staff, patients and equipment. Such systems support safety-critical functions including
+infant-abduction protection in neonatal units, locating responders during cardiac-arrest
+(code-blue) events, wander and elopement prevention for vulnerable patients, and cold-chain
+monitoring of vaccines and blood products.
+\p A typical RTLS deployment comprises tags; zone gateways that receive tag advertisements and
+publish sightings; a publish/subscribe message broker; a positioning engine that converts
+sightings into locations; a time-series database and a relational database; and an application
+tier serving clinical user interfaces.
+\p Conventional infrastructure monitoring checks process liveness and compares host metrics
+(CPU, memory, disk) with fixed thresholds. Many RTLS faults are, however, \emph{silent}: every
+process remains alive and every host metric remains normal while location data become stale,
+missing or inaccurate. Examples include an access-control change at the broker that rejects
+gateway publications, a stalled consumer partition in the positioning engine, a gateway that
+remains connected but stops scanning, and a new radio-frequency source that displaces computed
+positions by several metres.
+\p Statistical anomaly detection applied to every metric detects more faults but produces a large
+number of notifications, most of which are clinically irrelevant. Excessive alarms are a
+recognised patient-safety hazard (``alarm fatigue''). Existing tools also prioritise incidents by
+technical severity rather than by their effect on clinical functions, and automated remediation
+tools may themselves cause clinical outages, for example by restarting a component that serves a
+life-safety function.
+\p There is therefore a need for a monitoring system that (a) detects silent RTLS failures,
+(b) identifies the probable root-cause component, (c) prioritises and notifies according to
+clinical impact, and (d) performs remediation only when doing so reduces expected clinical harm.
+
+\section{OBJECTS OF THE INVENTION}
+\p It is an object of the invention to prioritise RTLS infrastructure incidents by their effect on
+location-dependent clinical functions, taking into account each function's tolerance to outage
+and the current occupancy of the hospital zones it serves.
+\p It is a further object to suppress clinically irrelevant notifications while still recording
+statistical anomalies, thereby reducing alarm fatigue.
+\p It is a further object to detect silent failures by verifying the integrity of the location
+data path itself, using flow-conservation measurements, fixed reference beacons and
+authenticated synthetic sightings.
+\p It is a further object to perform automated remediation only when the expected clinical harm of
+acting is lower than that of waiting for human intervention, and never when the remediation
+itself would create a new critical clinical outage.
+
+\section{SUMMARY OF THE INVENTION}
+\p In one aspect, the invention provides a monitoring system connected to a hospital RTLS. The
+system receives, at regular intervals, measurements from the RTLS components and computes, for
+each measured signal, an anomaly score using a robust baseline that is lagged in time and frozen
+while an anomaly persists. Scores are fused per component.
+\p A clinical model stores a plurality of clinical functions. Each function has a criticality, a
+tolerance time, a set of served zones and a set of dependencies, each dependency naming a
+component, a weight and a \emph{capability} (for example real-time location, positional accuracy,
+history, application or storage). Each capability is associated with a subset of signals.
+\p For each function the system computes an impairment from the capability-restricted anomaly of
+its dependencies, an urgency that rises with outage duration relative to the function's tolerance
+time, and an exposure from current zone occupancy relative to baseline. These are combined into
+a Clinical Impact Score (CIS) and a priority level.
+\p A paging gate notifies personnel for a component only when a smoothed, severity-weighted
+functional impairment exceeds a threshold, or on hard evidence of failure. Anomalies that do not
+pass the gate are recorded as non-paging observations. Forecasts of time to resource exhaustion
+raise the impairment before exhaustion occurs.
+\p In a further aspect, the system detects silent failures by computing flow-conservation ratios
+between successive pipeline stages; by monitoring sightings and computed position error of fixed
+reference beacons in each zone; and by periodically injecting an authenticated synthetic sighting
+(``phantom-tag canary'') at the ingress of the data path, recording its passage through each
+stage, attributing latency per stage and attributing loss to the first stage not reached. Every
+consumer verifies the authentication code and excludes verified synthetic sightings from clinical
+displays, alarms and storage.
+\p In a further aspect, the system ranks candidate root causes by a random walk over the component
+topology using local-evidence scores, edge-direction priors and temporal precedence based on the
+onset of each component's own evidence.
+\p In a further aspect, a remediation engine selects an action for the top-ranked root cause and
+executes it automatically only if (i) the expected clinical harm of acting is lower than that of
+waiting; (ii) the clinical blast radius of the action would not by itself create a new critical
+outage; (iii) no contra-evidence indicates that the action cannot correct the cause; (iv) the
+root cause is unambiguous; and (v) rate limits are respected. Outcomes are verified and used to
+update a posterior estimate of each action's success probability.
+
+\section{BRIEF DESCRIPTION OF THE DRAWINGS}
+\p \textbf{Figure 1} is a block diagram of the monitored RTLS and the monitoring system.
+\p \textbf{Figure 2} is a flow diagram of the per-interval processing performed by the monitoring system.
+\p \textbf{Figure 3} illustrates computation of the Clinical Impact Score from component anomalies.
+\p \textbf{Figure 4} is a timing diagram of the phantom-tag canary and per-stage loss attribution.
+\p \textbf{Figure 5} is a decision flow of the guarded remediation engine.
+\p \textbf{Figure 6} shows an example operator display produced by an embodiment during a silent positioning-engine stall.
+
+\section{DETAILED DESCRIPTION OF THE INVENTION}
+\subsection*{System overview (Figure 1)}
+\p Referring to Figure 1, the RTLS (100) comprises zone gateways (102a--102f) installed in hospital
+zones such as an intensive-care unit, a neonatal unit, an emergency department, operating
+theatres, wards and a pharmacy; a message broker (104); a positioning engine (106); a time-series
+store (108); a relational store (110); an application server (112) and a reverse proxy (114).
+Fixed reference beacons (116) are installed at known positions in each zone.
+\p The monitoring system (200) comprises collectors (202) that obtain metrics, logs, flow counts and
+gateway statistics; a canary prober (204); a privacy filter (206) that removes patient identifiers
+and credentials from log lines before any further processing; per-signal detectors (208); a
+fusion and gating unit (210); an incident manager (212); a root-cause ranker (214); a clinical
+impact assessor (216) with a clinical model store (218); a remediation engine (220) with a playbook
+store (222) and executors (224); a tamper-evident audit log (226); and an operator interface (228).
+
+\subsection*{Per-signal detection}
+\p For each signal $x_t$ the detector (208) maintains a window of $W$ past values ending $L$ samples
+before the current sample (in an embodiment $W=180$, $L=30$ at one sample per second). It computes
+the median $m$ and median absolute deviation (MAD), and a scale
+$\sigma=\max(1.4826\cdot\mathrm{MAD},\ \sigma_{\mathrm{abs}},\ \sigma_{\mathrm{rel}}|m|)$ with
+signal-specific floors. A directional z-score $z$ of a short running median gives a robust score
+$s_{\mathrm{rob}}=\min(1,\max(0,(z-z_{\min})/(z_{\max}-z_{\min})))$. A cumulative-sum statistic
+$S_t=\max(0,S_{t-1}+e_t-k)$ detects slow drifts. The signal score is
+$s=\max(s_{\mathrm{rob}},\min(1,\max(0,S_t/h-1)))$. While $s_{\mathrm{rob}}$ exceeds a freeze
+threshold, the value entering the baseline window is replaced by $m$, so that a sustained fault
+is not absorbed into the baseline.
+
+\subsection*{Fusion and clinical paging gate (Figure 2)}
+\p The fusion unit (210) combines the strongest signal scores of a component by
+$a_c=1-\prod_{j}(1-s_j)$. Each signal also has a severity function $\mathrm{sev}_j(x)\in[0,1]$
+normalised against a service-level objective (for example, latency of 200\,ms mapped to 0 and of
+2\,s mapped to 1; a flow-conservation ratio $r$ mapped to $1-r$). The functional impairment of a
+signal is $s_j\cdot\mathrm{sev}_j(x_j)$. For memory and disk signals a linear-trend exponential
+smoothing forecaster estimates the time $\hat t$ until a limit (e.g.\ 95\,\%); if $\hat t$ is
+less than an anticipation horizon $A$, the impairment is raised to at least
+$0.8\,s_j(1-\hat t/A)$.
+\p A component raises a paging alarm only when $a_c$ exceeds an on-threshold for a persistence
+number of intervals \emph{and} an exponentially weighted average of its maximum impairment exceeds
+a gate threshold, or when hard evidence is present (process not alive, restart, burst of error
+logs). Otherwise the anomaly is recorded as a non-paging observation. In the evaluated embodiment
+this reduced false notifications from about 24 per hour to about 0.4 per hour.
+
+\subsection*{Data-path integrity}
+\p Over a sliding window the integrity unit computes
+$\rho_{\mathrm{acc}}=\sum\mathrm{accepted}/\sum\mathrm{published}$ for the broker,
+$\rho_{\mathrm{con}}=\sum\mathrm{consumed}/\sum\mathrm{accepted}$ for the positioning engine and
+$\rho_{\mathrm{wr}}=\sum\mathrm{written}/\sum\mathrm{positions}$ for the time-series store. For each
+gateway it monitors the message rate, the number of sightings of the reference beacons (116) in
+its zone, the position error between the computed and the known beacon positions, and a high
+percentile of the age of location fixes in the zone. These signals enter the detectors (208) like
+any other signal and are designated as \emph{local evidence} of the component they measure.
+
+\subsection*{Phantom-tag canary (Figure 4)}
+\p At a configurable interval the canary prober (204) creates a synthetic sighting containing an
+identifier, a send time and a keyed message authentication code computed over the identifier and
+send time with a secret key. The sighting is published at the ingress topic of the broker as if a
+gateway had received it. The broker, the positioning engine and the store report (or are probed
+for) the time at which they observed the canary. The prober attributes latency
+$\ell_k=t_k-t_{k-1}$ to the component of stage $k$. If the canary is not observed at the last
+stage within a time-out, the loss is attributed to the first stage $k^*$ at which it was not
+observed. Every consumer recomputes the authentication code and, if it matches, excludes the
+sighting from clinical displays, clinical alarms and patient or asset history (quarantine), so
+that the canary cannot be confused with a real tag and cannot be forged by a third party to
+suppress or create alarms.
+
+\subsection*{Incident grouping and root-cause ranking}
+\p Paging alarms are grouped into incidents by temporal proximity and topological neighbourhood.
+For each open incident the ranker (214) computes a personalised random walk over the component
+graph, whose edges are typed as data-flow, call or host. The transition weight from component $i$
+to neighbour $j$ is $w_{ij}=\pi_{\mathrm{type,dir}}\,(\epsilon_c+|\rho(h_i,h_j)|)\,(\epsilon_a+\hat a_j)$,
+where $\hat a_j$ is the local-evidence score of $j$, $\rho$ the correlation of recent score
+histories, and $\pi$ a prior depending on edge type and direction. A self-transition proportional
+to the excess of $\hat a_i$ over the local evidence of the neighbours that could explain $i$
+retains the walk at components whose anomaly is not explained by a dependency. The stationary
+distribution is multiplied by a temporal-precedence factor $1+\beta e^{-(t_i-t_{\min})/\tau}$, where
+$t_i$ is the onset of the component's own local evidence; this prevents back-pressure symptoms
+that appear later upstream from displacing the true cause.
+
+\subsection*{Clinical Impact Score (Figure 3)}
+\p The clinical model store (218) holds, for each clinical function $u$, a criticality
+$\kappa_u\in\{1,\dots,5\}$, a tolerance time $T_u$, served zones $Z_u$ and dependencies
+$(c,w,\mathrm{cap})$. The assessor (216) computes
+\begin{align*}
+p_u&=1-\prod_{(c,w,\mathrm{cap})}\bigl(1-w\,a_{c,\mathrm{cap}}\bigr), &
+f_u&=1-e^{-D/T_u}, &
+e_u&=\operatorname{clip}\!\Bigl(\tfrac{\mathrm{occ}(Z_u)}{\mathrm{base}(Z_u)},\,e_{\min},\,e_{\max}\Bigr)\cdot\nu_u,
+\end{align*}
+where $a_{c,\mathrm{cap}}$ is the anomaly of component $c$ restricted to the signals associated with
+capability cap, $D$ is the time since incident onset, and $\nu_u$ an optional night-time factor.
+The risk of function $u$ is $r_u=(\kappa_u/5)\,p_u f_u e_u$ and the Clinical Impact Score is
+$\mathrm{CIS}=100\,(1-\prod_u(1-r_u))$, mapped by thresholds to priorities P1 to P4. The operator
+interface displays, for each function, the impairment, urgency, exposure, risk and the components
+driving it.
+\p In an embodiment the clinical functions include infant-abduction protection (criticality 5,
+tolerance 5\,s, neonatal unit), code-blue responder location (5, 10\,s, ICU and emergency),
+wander prevention (4, 20\,s), cold-chain monitoring (4, 300\,s), operating-theatre workflow
+(3, 60\,s), equipment location (3, 120\,s), hand-hygiene compliance and contact tracing. The values
+are configurable and are intended to be set by clinicians.
+
+\subsection*{Guarded remediation (Figure 5)}
+\p For an open incident, the remediation engine (220) considers the top-ranked component only if
+it is itself an anomalous member of the incident. From the playbook store (222) it selects the
+first action applicable to the component type for which the required supporting evidence (signals
+and/or log keywords) is present and no contra-evidence is present; for example a gateway reboot is
+withheld when the reference-beacon position error of that gateway is anomalous, which indicates
+radio interference that a reboot cannot correct. Actions that require no specific evidence (such
+as a container restart) are considered only after the incident has persisted for a waiting period.
+\p The engine computes the expected harm of waiting
+$H_{\mathrm{wait}}=\mathrm{CIS}_{\mathrm{now}}\cdot\mathrm{MTTR}_{\mathrm{human}}$ and of acting
+$H_{\mathrm{act}}=\mathrm{CIS}_{\mathrm{blast}}\cdot d+(1-\hat p)\,H_{\mathrm{wait}}$, where $d$ is the
+expected downtime caused by the action, $\mathrm{CIS}_{\mathrm{blast}}$ is the Clinical Impact Score
+obtained by assuming that the target is fully unavailable for $d$, and $\hat p$ is the mean of a
+Beta posterior of the action's success probability. The action is executed automatically only if
+$H_{\mathrm{act}}<H_{\mathrm{wait}}$; the blast radius alone would not produce a priority-P1 outage
+unless one is already in progress; the confidence margin of the top-ranked cause over the next
+exceeds a threshold; rate limits and cool-down periods permit; and the playbook does not require
+human approval. Otherwise the proposal, with the reasons, is presented for human approval.
+\p After an action, the engine waits for the expected downtime plus a verification window and
+checks the target's \emph{functional} health (no paging alarm, sustained impairment below a
+threshold, canary passing). A transient anomaly that does not impair function, such as a CPU peak
+while a restarted service processes its backlog, does not count as failure. The posterior is
+updated with the outcome. Every proposal, approval, execution and verification is appended to an
+audit log in which each record contains the hash of the previous record.
+
+\subsection*{Example (Figure 6) and technical effect}
+\p In an evaluated embodiment using a digital twin of a six-zone RTLS, a stall of the positioning
+engine (all processes alive, no consumption) was detected within about 4\,s, localised to the
+positioning engine with 84\,\% confidence, and assessed as P1 because infant-abduction protection
+and code-blue location were impaired. A restart was proposed and, once approved, executed and
+verified, and the incident resolved. Over 330 held-out simulated faults, the embodiment detected
+96.4\,\% of faults and all silent faults, with about 0.4 false notifications per hour, against
+22.7\,\% detection and no silent-fault detection for the threshold-based system it replaced, and
+about 61 false notifications per hour for a conventional 3-sigma statistical detector.
+\p The technical effects include detection of failure modes of the location data path that are not
+observable from process or host metrics; a large reduction of notification load on operating
+personnel; avoidance of remediation-induced outages of safety-critical location functions; and
+cryptographic exclusion of synthetic test data from clinical records.
+
+\p The embodiments described are illustrative. Numerical values, signal sets, clinical functions
+and thresholds may be varied without departing from the scope of the invention, which extends to
+other location technologies (UWB, Wi-Fi, infrared, RFID) and to other safety-critical sensor
+networks.
+
+\section{DRAFT CLAIMS (for the complete specification)}
+\textit{A provisional specification need not contain claims. The following are included to guide
+the agent and fix the inventive concept; they are to be redrafted.}
+
+\noindent We claim:
+\begin{enumerate}[label=\arabic*.,leftmargin=2em,itemsep=0.4em]
+\item A system for monitoring a hospital real-time location system comprising zone gateways, a
+message broker, a positioning engine and at least one data store, the system comprising a
+processor configured to:
+(a) compute anomaly scores for a plurality of signals of the components;
+(b) store a clinical model of a plurality of location-dependent clinical functions, each having a
+criticality, a tolerance time, served zones and dependencies on components scoped by capability;
+(c) for each clinical function, compute an impairment from the capability-restricted anomaly of
+its dependencies, an urgency that increases with outage duration relative to its tolerance time,
+and an exposure from current occupancy of its served zones;
+(d) combine the impairments, urgencies, exposures and criticalities into a clinical impact score
+and a priority; and
+(e) issue a notification for a component only when a smoothed severity-weighted functional
+impairment of the component exceeds a threshold or hard evidence of failure is present, and
+otherwise record the anomaly as a non-paging observation.
+\item The system of claim 1, wherein the urgency is $1-e^{-D/T}$, $D$ being the time since incident
+onset and $T$ the tolerance time.
+\item The system of claim 1, wherein the severity-weighted functional impairment of a memory or
+storage signal is increased when a forecast time to exhaustion is below an anticipation horizon.
+\item The system of claim 1, further configured to compute flow-conservation ratios between
+successive stages of the location data path and to use them as signals of the receiving stage.
+\item The system of claim 1, further configured to monitor, per zone gateway, sightings and
+computed position error of fixed reference beacons of known position, and to use them as signals
+of the gateway.
+\item The system of claim 1, further comprising a canary prober configured to inject at the
+ingress of the location data path a synthetic sighting carrying a keyed message authentication
+code, to record its observation time at each of a plurality of stages, to attribute latency per
+stage and loss to the first stage at which it was not observed, wherein consumers of location data
+verify the code and exclude verified synthetic sightings from clinical displays, alarms and
+storage.
+\item The system of claim 1, further configured to rank root-cause candidates by a random walk over
+a typed component graph with transition weights depending on local-evidence scores and on
+edge-direction priors, and with a temporal-precedence factor based on the onset of each
+component's own local evidence.
+\item The system of claim 1, further comprising a remediation engine configured to execute an
+action on a root-cause component automatically only if an expected clinical harm of acting,
+computed from the clinical impact score of the component being unavailable for the action's
+downtime and from a posterior success probability of the action, is lower than an expected
+clinical harm of waiting for human intervention.
+\item The system of claim 8, wherein the action is withheld when (i) its blast radius alone would
+produce a highest-priority clinical outage not already in progress; (ii) contra-evidence
+associated with the action is present on the component; (iii) the component is not an anomalous
+member of the incident; or (iv) the confidence margin of the root-cause ranking is below a threshold.
+\item The system of claim 8, wherein the outcome of an executed action is verified from the
+functional health of the component and is used to update the posterior success probability.
+\item A computer-implemented method of monitoring a hospital real-time location system comprising
+the steps performed by the system of any of claims 1 to 10.
+\item A non-transitory computer-readable medium storing instructions which, when executed by a
+processor, cause the processor to perform the method of claim 11.
+\end{enumerate}
+
+\section{ABSTRACT}
+A system for monitoring a hospital real-time location system (gateways, broker, positioning
+engine, stores) computes robust per-signal anomaly scores, including data-path integrity signals
+(flow conservation, reference-beacon sightings and error, location staleness) and the per-stage
+latency and loss of an authenticated synthetic ``phantom-tag'' sighting that consumers quarantine
+from clinical use. A clinical model maps capability-scoped component anomalies to location-dependent
+clinical functions, each weighted by criticality, an urgency derived from outage duration and
+tolerance time, and current zone occupancy, giving a Clinical Impact Score and priority.
+Notifications are issued only on sustained severity-weighted functional impairment. Root causes are
+ranked by a topology-aware random walk with local-onset precedence. Remediation is executed
+automatically only when the expected clinical harm of acting is lower than that of waiting, and the
+action's blast radius, contra-evidence and root-cause ambiguity permit. (Figure 1)
+
+% ─────────────────────────── DRAWINGS ───────────────────────────
+\clearpage
+\section{DRAWINGS}
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 7mm]
+\node[box,minimum width=16mm] (g1) {Gateway\\102a ICU};
+\node[box,minimum width=16mm,below=2mm of g1] (g2) {Gateway\\102b NICU};
+\node[font=\small,below=-1mm of g2] (gd) {$\vdots$};
+\node[box,minimum width=16mm,below=-1mm of gd] (g6) {Gateway\\102f Pharmacy};
+\node[box,left=5mm of g2] (bk) {Reference\\beacons\\116};
+\node[box,right=8mm of g2] (br) {Broker\\104};
+\node[box,right=of br] (en) {Positioning\\engine 106};
+\node[box,above right=1mm and 7mm of en] (ts) {Time-series\\store 108};
+\node[box,below right=1mm and 7mm of en] (rd) {Relational\\store 110};
+\node[box,right=7mm of en,xshift=24mm] (ap) {App 112\\Proxy 114};
+\foreach \g in {g1,g2,g6} \draw[ar] (\g.east) -- (br.west);
+\draw[ar,dashed] (bk) -- (g2);
+\draw[ar] (br) -- (en); \draw[ar] (en) -- (ts); \draw[ar] (en) -- (rd); \draw[ar] (ap) -- (ts); \draw[ar] (ap) -- (rd);
+\node[draw,dashed,rounded corners,fit=(bk)(g1)(g6)(br)(en)(ts)(rd)(ap),inner sep=3mm,label={[font=\small\bfseries]above:Hospital RTLS 100}] (rtls) {};
+\node[box,below=16mm of rtls.south,anchor=north,text width=0.9\textwidth,align=left] (mon) {\textbf{Monitoring system 200}\\[2pt]
+Collectors 202 $\cdot$ Canary prober 204 $\cdot$ Privacy filter 206 $\cdot$ Per-signal detectors 208 $\cdot$ Fusion \& clinical gate 210 $\cdot$ Incident manager 212 $\cdot$ Root-cause ranker 214 $\cdot$ Clinical impact assessor 216 with clinical model 218 $\cdot$ Remediation engine 220 with playbooks 222 $\cdot$ Executors 224 $\cdot$ Audit log 226 $\cdot$ Operator interface 228};
+\draw[ar] ($(rtls.south)+(-35mm,0)$) -- node[left,font=\footnotesize,align=right]{metrics, logs,\\flow counts} ($(mon.north)+(-35mm,0)$);
+\draw[ar] ($(mon.north)+(35mm,0)$) -- node[right,font=\footnotesize,align=left]{signed canary,\\approved actions} ($(rtls.south)+(35mm,0)$);
+\end{tikzpicture}
+\caption*{\textbf{Figure 1.} Monitored RTLS and monitoring system.}
+\end{figure}
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm]
+\node[box,text width=62mm] (a) {Receive sample: metrics, flow counts, gateway \& beacon stats, logs, canary observations};
+\node[box,below=of a,text width=62mm] (b) {Redact identifiers \& secrets from logs (206)};
+\node[box,below=of b,text width=62mm] (c) {Per-signal lagged robust score + CUSUM; freeze baseline while anomalous (208)};
+\node[box,below=of c,text width=62mm] (d) {Fuse per component; severity-weighted impairment; anticipatory forecast};
+\node[dec,below=6mm of d] (e) {Impairment $\ge$ gate\\ or hard evidence?};
+\node[box,right=14mm of e,text width=30mm] (f) {Record non-paging observation};
+\node[box,below=8mm of e,text width=62mm] (g) {Paging alarm $\to$ open / join incident (212)};
+\node[box,below=of g,text width=62mm] (h) {Rank root causes (214); compute CIS \& priority (216)};
+\node[box,below=of h,text width=62mm] (i) {Guarded remediation (220, Fig.~5); audit (226); display (228)};
+\draw[ar](a)--(b); \draw[ar](b)--(c); \draw[ar](c)--(d); \draw[ar](d)--(e);
+\draw[ar](e)--node[above,font=\footnotesize]{no}(f); \draw[ar](e)--node[right,font=\footnotesize]{yes}(g);
+\draw[ar](g)--(h); \draw[ar](h)--(i);
+\end{tikzpicture}
+\caption*{\textbf{Figure 2.} Per-interval processing.}
+\end{figure}
+
+\clearpage
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=5mm and 6mm]
+\node[box,text width=70mm] (an) {Component anomalies $a_c$ and per-signal scores};
+\node[box,below=of an,text width=70mm] (cap) {Restrict to the signals of each dependency's capability (realtime, accuracy, history, app, storage) $\to a_{c,\mathrm{cap}}$};
+\node[box,below=8mm of cap,xshift=-40mm,text width=34mm] (imp) {Impairment\\ $p_u=1-\prod(1-w\,a_{c,\mathrm{cap}})$};
+\node[box,below=8mm of cap,text width=34mm] (urg) {Urgency\\ $f_u=1-e^{-D/T_u}$};
+\node[box,below=8mm of cap,xshift=40mm,text width=34mm] (exp) {Exposure $e_u$: zone occupancy / baseline, night factor};
+\node[box,below=14mm of urg,text width=70mm] (risk) {Risk $r_u=(\kappa_u/5)\,p_u f_u e_u$\\[2pt] $\mathrm{CIS}=100\,\bigl(1-\prod_u(1-r_u)\bigr)$};
+\node[box,below=of risk,text width=70mm] (pr) {Priority P1--P4, with per-function impairment, urgency, exposure and driving components};
+\draw[ar](an)--(cap); \draw[ar](cap.south)--++(0,-3mm)-|(imp.north); \draw[ar](cap)--(urg); \draw[ar](cap.south)--++(0,-3mm)-|(exp.north);
+\draw[ar](imp.south)--++(0,-4mm)-|($(risk.north)+(-10mm,0)$); \draw[ar](urg)--(risk); \draw[ar](exp.south)--++(0,-4mm)-|($(risk.north)+(10mm,0)$);
+\draw[ar](risk)--(pr);
+\end{tikzpicture}
+\caption*{\textbf{Figure 3.} Clinical Impact Score computation for clinical functions $u$.}
+\end{figure}
+
+\begin{figure}[H]\centering
+\begin{tikzpicture}[x=1cm,y=1cm]
+\foreach \x/\n in {0/Prober 204,3.6/Broker 104,7.2/Engine 106,10.8/Store 108} {\node[box,minimum width=22mm] at (\x,0) {\n}; \draw[dashed,gray] (\x,-0.45) -- (\x,-4.6);}
+\node[font=\footnotesize\bfseries,anchor=west] at (11.4,-1.7) {(a) delivered};
+\draw[ar] (0,-1.1) -- node[above,font=\scriptsize,sloped]{$id,t_0,\mathrm{HMAC}$} (3.6,-1.5);
+\draw[ar] (3.6,-1.5) -- node[above,font=\footnotesize]{$t_1$} (7.2,-1.9);
+\draw[ar] (7.2,-1.9) -- node[above,font=\footnotesize]{$t_2$} (10.8,-2.3) node[below right,font=\footnotesize]{$t_3$};
+\node[font=\footnotesize\bfseries,anchor=west] at (11.4,-3.6) {(b) lost};
+\draw[ar] (0,-3.2) -- (3.6,-3.6);
+\draw[ar,red] (3.6,-3.6) -- (6.4,-3.9) node[right,font=\small,text=red]{$\times$};
+\end{tikzpicture}\\[2mm]
+\begin{minipage}{0.9\textwidth}\footnotesize
+(a) Latency attributed per stage: $\ell_1=t_1-t_0$ (broker), $\ell_2=t_2-t_1$ (engine), $\ell_3=t_3-t_2$ (store).
+(b) Canary not observed at the engine before the time-out: loss attributed to engine 106.
+All consumers verify the HMAC and quarantine canaries from clinical views, alarms and storage.
+\end{minipage}
+\caption*{\textbf{Figure 4.} Phantom-tag canary with per-stage attribution.}
+\end{figure}
+
+\clearpage
+\begin{figure}[H]\centering
+\begin{tikzpicture}[node distance=4.5mm]
+\node[box,text width=60mm] (s) {Top-ranked root cause $c$ of open incident};
+\node[dec,below=of s] (m) {$c$ anomalous member\\ of incident?};
+\node[box,below=of m,text width=60mm] (pb) {Select applicable playbook: supporting evidence present, no contra-evidence; generic actions only after waiting period};
+\node[box,below=of pb,text width=60mm] (h) {$H_{\mathrm{wait}}=\mathrm{CIS}_{\mathrm{now}}\cdot\mathrm{MTTR}$;\quad $H_{\mathrm{act}}=\mathrm{CIS}_{\mathrm{blast}}\cdot d+(1-\hat p)H_{\mathrm{wait}}$};
+\node[dec,below=of h] (g) {$H_{\mathrm{act}}<H_{\mathrm{wait}}$, no new P1,\\ margin ok, limits ok,\\ no approval needed?};
+\node[box,below=7mm of g,text width=60mm] (x) {Execute (224); audit (226)};
+\node[box,below=of x,text width=60mm] (v) {After downtime + window: verify functional health; update Beta posterior};
+\node[box,right=12mm of g,text width=30mm] (ap) {Propose to human with reasons (approve / reject)};
+\node[box,right=12mm of m,text width=30mm] (no) {No action};
+\draw[ar](s)--(m); \draw[ar](m)--node[right,font=\footnotesize]{yes}(pb); \draw[ar](m)--node[above,font=\footnotesize]{no}(no);
+\draw[ar](pb)--(h); \draw[ar](h)--(g); \draw[ar](g)--node[right,font=\footnotesize]{yes}(x); \draw[ar](g)--node[above,font=\footnotesize]{no}(ap);
+\draw[ar](x)--(v); \draw[ar](ap.south) |- node[pos=0.25,right,font=\footnotesize]{approved} (x.east);
+\end{tikzpicture}
+\caption*{\textbf{Figure 5.} Guarded remediation decision flow.}
+\end{figure}
+
+\begin{figure}[H]\centering
+\includegraphics[width=\textwidth]{fig-dashboard.png}
+\caption*{\textbf{Figure 6.} Operator display during a silent positioning-engine stall: P1
+priority, Clinical Impact Score 100, probable root cause highlighted, impaired clinical functions listed.}
+\end{figure}
+
+\vfill
+\noindent Dated this \underline{\hspace{8mm}} day of \underline{\hspace{25mm}} 20\underline{\hspace{6mm}}\hfill Signature: \underline{\hspace{45mm}}\\
+\hfill [Name of applicant / agent]
+
+\end{document}

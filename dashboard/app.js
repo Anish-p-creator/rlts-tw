@@ -112,6 +112,7 @@
     $('kpi-can').textContent = k.canaryE2eMs === null ? '–' : `${fmt(k.canaryE2eMs, 0)} ms`;
     $('kpi-can-s').textContent = `end-to-end · loss ${k.canaryLossPct ?? '–'}% (last 30)`;
     $('kpi-fresh').textContent = k.stalenessMedSec === null ? '–' : `${fmt(k.stalenessMedSec, 1)} s`;
+    $('kpi-fresh').style.color = k.stalenessMedSec == null ? '' : k.stalenessMedSec > 10 ? 'var(--red)' : k.stalenessMedSec > 5 ? 'var(--amber)' : 'var(--green)';
     const occ = k.occupancy ? Object.values(k.occupancy).reduce((a, b) => a + b, 0) : null;
     $('kpi-fresh-s').textContent = `tags tracked ${occ ?? '–'}`;
     $('kpi-flow').textContent = k.flow ? fmt(k.flow.published, 0) : '–';
@@ -123,8 +124,8 @@
   }
 
   // ── topology ───────────────────────────────────────────────────────────
-  const POS = { 'gw-icu': [70, 40], 'gw-nicu': [70, 95], 'gw-ed': [70, 150], 'gw-ot': [70, 205], 'gw-wardb': [70, 260], 'gw-pharmacy': [70, 315],
-    mosquitto: [260, 178], 'rtls-engine': [430, 178], clickhouse: [600, 90], mysql: [600, 270], tomcat: [740, 178], nginx: [850, 178], host: [430, 330] };
+  const POS = { 'gw-icu': [120, 40], 'gw-nicu': [120, 95], 'gw-ed': [120, 150], 'gw-ot': [120, 205], 'gw-wardb': [120, 260], 'gw-pharmacy': [120, 315],
+    mosquitto: [260, 178], 'rtls-engine': [430, 178], clickhouse: [600, 90], mysql: [600, 262], tomcat: [740, 178], nginx: [850, 178], host: [430, 300] };
   const EDGES = [['gw-icu', 'mosquitto'], ['gw-nicu', 'mosquitto'], ['gw-ed', 'mosquitto'], ['gw-ot', 'mosquitto'], ['gw-wardb', 'mosquitto'], ['gw-pharmacy', 'mosquitto'],
     ['mosquitto', 'rtls-engine'], ['rtls-engine', 'clickhouse'], ['rtls-engine', 'mysql'], ['tomcat', 'mysql'], ['tomcat', 'clickhouse'], ['nginx', 'tomcat'], ['tomcat', 'mosquitto', 'curve']];
   function renderTopology() {
@@ -140,7 +141,7 @@
     }
     const f = S.snap.kpi.flow;
     if (f) {
-      h += `<text x="160" y="172" fill="#56708F" font-size="10">${fmt(f.published, 0)}/s</text>`;
+      h += `<text x="196" y="166" fill="#56708F" font-size="10">${fmt(f.published, 0)}/s</text>`;
       h += `<text x="315" y="170" fill="#56708F" font-size="10">${fmt(f.consumed, 0)}/s</text>`;
       h += `<text x="490" y="128" fill="#56708F" font-size="10">${fmt(f.written, 0)}/s</text>`;
     }
@@ -150,10 +151,17 @@
       if (n.alarm) h += `<circle cx="${x}" cy="${y}" r="${r + 7}" fill="none" stroke="#EF4444" stroke-width="2"><animate attributeName="r" values="${r + 4};${r + 10};${r + 4}" dur="1.6s" repeatCount="indefinite"/></circle>`;
       if (id === root) h += `<circle cx="${x}" cy="${y}" r="${r + 13}" fill="none" stroke="#A78BFA" stroke-width="2" stroke-dasharray="4 3"/>`;
       h += `<circle cx="${x}" cy="${y}" r="${r}" fill="${col}22" stroke="${col}" stroke-width="2"/>`;
-      const label = id.replace('gw-', 'GW ').replace('rtls-engine', 'RTLS engine');
-      h += `<text x="${x}" y="${y + 3}" text-anchor="middle" fill="#E2EAF4" font-size="${id.startsWith('gw-') ? 8.5 : 9.5}">${esc(label)}</text>`;
-      if (!id.startsWith('gw-')) h += `<text x="${x}" y="${y + r + 13}" text-anchor="middle" fill="#56708F" font-size="9">${(n.score || 0).toFixed(2)}${n.observation ? ' obs' : ''}</text>`;
-      else h += `<text x="${x + 24}" y="${y + 4}" fill="#56708F" font-size="9">${esc(n.zone || '')} ${n.values?.msg_rate !== undefined ? fmt(n.values.msg_rate, 0) + '/s' : ''}</text>`;
+      if (id.startsWith('gw-')) {
+        // short zone code inside the circle, gateway name + live rate to the left (clear of the edges)
+        const code = { 'gw-icu': 'ICU', 'gw-nicu': 'NICU', 'gw-ed': 'ED', 'gw-ot': 'OT', 'gw-wardb': 'WB', 'gw-pharmacy': 'PH' }[id] || id.slice(3, 6).toUpperCase();
+        h += `<text x="${x}" y="${y + 3}" text-anchor="middle" fill="#E2EAF4" font-size="8.5">${esc(code)}</text>`;
+        h += `<text x="${x - r - 16}" y="${y - 1}" text-anchor="end" fill="#C9D6E6" font-size="9">${esc(id)}</text>`;
+        h += `<text x="${x - r - 16}" y="${y + 10}" text-anchor="end" fill="#56708F" font-size="8.5">${esc(n.zone || '')} · ${n.values?.msg_rate !== undefined ? fmt(n.values.msg_rate, 0) + '/s' : '–'}</text>`;
+      } else {
+        // score inside the circle, component name underneath
+        h += `<text x="${x}" y="${y + 3}" text-anchor="middle" fill="#E2EAF4" font-size="9.5">${(n.score || 0).toFixed(2)}</text>`;
+        h += `<text x="${x}" y="${y + r + 24}" text-anchor="middle" fill="#C9D6E6" font-size="9.5">${esc(id)}${n.observation ? ' (obs)' : ''}</text>`;
+      }
     }
     if (root) h += `<text x="890" y="350" text-anchor="end" fill="#A78BFA" font-size="10">◌ probable root cause: ${esc(root)}</text>`;
     $('topo').innerHTML = h;
