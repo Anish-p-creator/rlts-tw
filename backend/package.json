@@ -1,0 +1,25 @@
+{
+  "name": "trackerwave-sentinel",
+  "version": "4.0.0",
+  "description": "Clinically-aware AIOps for hospital BLE-RTLS infrastructure: streaming anomaly detection, data-path integrity probing, topology-aware RCA, clinical impact scoring and guarded self-healing.",
+  "main": "src/index.js",
+  "private": true,
+  "scripts": {
+    "start": "node src/index.js",
+    "dev": "node --watch src/index.js",
+    "sim": "MODE=sim node src/index.js",
+    "test": "node --test test/*.test.js",
+    "eval": "node ../experiments/run.js --split test --closed-loop",
+    "eval:tune": "node ../experiments/run.js --split tune",
+    "eval:quick": "node ../experiments/run.js --quick --closed-loop"
+  },
+  "engines": { "node": ">=18.17" },
+  "dependencies": {
+    "dotenv": "^16.4.5",
+    "express": "^4.21.2",
+    "ws": "^8.18.0"
+  },
+  "optionalDependencies": {
+    "mqtt": "^5.10.1"
+  }
+}

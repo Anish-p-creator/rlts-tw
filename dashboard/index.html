@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TrackerWave Sentinel — Clinically-Aware RTLS Operations (v4)</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="logo"><div class="logo-icon">📡</div><div>TrackerWave <span>Sentinel</span><div class="sub">Clinically-aware RTLS operations · v4</div></div></div>
+    <div class="conn"><span class="dot" id="conn-dot"></span><span id="conn-msg">Not connected</span><span id="clock" class="muted"></span></div>
+  </header>
+
+  <div class="ctrl">
+    <div class="field"><label>BACKEND</label><input id="backend" placeholder="(same origin)" /></div>
+    <div class="field"><label>TOKEN</label><input id="token" type="password" placeholder="API token" autocomplete="off" /></div>
+    <button class="btn g" id="btn-connect">▶ Connect</button>
+    <button class="btn b" id="btn-report">↓ Incident report</button>
+    <span class="mode-badge" id="mode-badge">mode: –</span>
+  </div>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab active" data-page="overview">Overview</button>
+    <button class="tab" data-page="incidents">Incidents &amp; RCA</button>
+    <button class="tab" data-page="integrity">Data-path integrity</button>
+    <button class="tab" data-page="anomaly">Anomaly map</button>
+    <button class="tab" data-page="logs">Logs (PHI-safe)</button>
+    <button class="tab" data-page="ops">Forecast &amp; self-healing</button>
+    <button class="tab" data-page="lab">Fault lab</button>
+    <button class="tab" data-page="audit">Audit</button>
+  </nav>
+
+  <main>
+    <!-- OVERVIEW -->
+    <section class="page active" id="page-overview">
+      <div class="banner" id="p1-banner"></div>
+      <div class="grid k5">
+        <div class="kpi" id="kpi-cis-card"><div class="l">Clinical impact score</div><div class="v" id="kpi-cis">0</div><div class="s" id="kpi-cis-s">No open incident</div></div>
+        <div class="kpi" style="--acc:var(--amber)"><div class="l">Open incidents</div><div class="v" id="kpi-inc">0</div><div class="s" id="kpi-inc-s">alarms 0 · observations 0</div></div>
+        <div class="kpi" style="--acc:var(--cyan)"><div class="l">Phantom-tag canary</div><div class="v" id="kpi-can">–</div><div class="s" id="kpi-can-s">end-to-end latency · loss –</div></div>
+        <div class="kpi" style="--acc:var(--green)"><div class="l">Tag freshness (median age)</div><div class="v" id="kpi-fresh">–</div><div class="s" id="kpi-fresh-s">tags tracked –</div></div>
+        <div class="kpi" style="--acc:var(--purple)"><div class="l">Pipeline flow (msgs/s)</div><div class="v" id="kpi-flow">–</div><div class="s" id="kpi-flow-s">published → written</div></div>
+      </div>
+      <div class="grid c3">
+        <div class="card"><h3>Live RTLS service topology <span>colour = anomaly score · ring = paging alarm</span></h3><div class="b"><svg id="topo" viewBox="0 0 900 360" width="100%"></svg></div></div>
+        <div class="card"><h3>Incident feed <span id="feed-count">0</span></h3><div class="b"><div class="feed" id="feed"><div class="empty">No incidents — all clinical functions nominal</div></div></div></div>
+      </div>
+      <div class="card"><h3>Clinical functions at risk <span>Clinical Impact Score breakdown for the top incident</span></h3><div class="b"><div class="uc" id="uc"></div></div></div>
+    </section>
+
+    <!-- INCIDENTS -->
+    <section class="page" id="page-incidents">
+      <div class="grid c21">
+        <div class="card"><h3>Incidents <span>sorted by clinical impact</span></h3><div class="b" style="padding:0"><table><thead><tr><th>ID</th><th>Prio</th><th>CIS</th><th>Root cause</th><th>Status</th></tr></thead><tbody id="inc-rows"></tbody></table></div></div>
+        <div class="card"><h3 id="inc-title">Select an incident <span id="inc-actions"></span></h3><div class="b" id="inc-detail"><div class="empty">Choose an incident on the left</div></div></div>
+      </div>
+    </section>
+
+    <!-- INTEGRITY -->
+    <section class="page" id="page-integrity">
+      <div class="grid c2">
+        <div class="card"><h3>Phantom-tag canary — end-to-end latency (ms) <span id="can-sum"></span></h3><div class="b"><canvas id="ch-canary" height="170"></canvas><div class="legend"><span><i style="background:var(--cyan)"></i>delivered e2e</span><span><i style="background:var(--red)"></i>lost canary</span></div></div></div>
+        <div class="card"><h3>Flow conservation across pipeline stages (msgs/s)</h3><div class="b"><canvas id="ch-flow" height="170"></canvas><div class="legend"><span><i style="background:var(--blue)"></i>published by gateways</span><span><i style="background:var(--green)"></i>accepted by broker</span><span><i style="background:var(--purple)"></i>consumed by engine</span><span><i style="background:var(--amber)"></i>written ×3 (ClickHouse)</span></div></div></div>
+      </div>
+      <div class="card"><h3>Sensing layer — zone gateways &amp; reference beacons</h3><div class="b" style="padding:0"><table><thead><tr><th>Gateway</th><th>Zone</th><th>BLE msgs/s</th><th>Ref. beacon sightings</th><th>Ref. position error (m)</th><th>Zone staleness p95 (s)</th><th>Anomaly</th></tr></thead><tbody id="gw-rows"></tbody></table></div></div>
+    </section>
+
+    <!-- ANOMALY MAP -->
+    <section class="page" id="page-anomaly">
+      <div class="card"><h3>Component anomaly scores — last 5 minutes <span>dark = normal · purple → red = anomalous</span></h3><div class="b"><div class="heat" id="heat"></div></div></div>
+      <div class="card" style="margin-top:12px"><h3>Top contributing signals now</h3><div class="b" style="padding:0"><table><thead><tr><th>Component</th><th>Score</th><th>Impairment</th><th>Signals</th><th>State</th></tr></thead><tbody id="contrib-rows"></tbody></table></div></div>
+    </section>
+
+    <!-- LOGS -->
+    <section class="page" id="page-logs">
+      <div class="row">
+        <input class="search" id="log-q" placeholder="Search logs… (all lines are redacted for PHI/secrets before they reach this browser)" />
+        <button class="pill on" data-lvl="all">ALL</button><button class="pill" data-lvl="ok">OK</button><button class="pill" data-lvl="warn">WARN</button><button class="pill" data-lvl="err">ERR</button>
+        <select id="log-svc" class="pill"><option value="">all services</option></select>
+        <button class="btn b" id="log-pause">⏸ Pause</button>
+        <span class="muted small" id="log-stats"></span>
+      </div>
+      <div class="grid c3">
+        <div class="log" id="log"></div>
+        <div class="card"><h3>Mined log templates (Drain) <span id="tpl-count"></span></h3><div class="b" style="padding:0;max-height:430px;overflow:auto"><table><thead><tr><th>#</th><th>Count</th><th>Template</th></tr></thead><tbody id="tpl-rows"></tbody></table></div></div>
+      </div>
+    </section>
+
+    <!-- OPS -->
+    <section class="page" id="page-ops">
+      <div class="grid c2">
+        <div class="card"><h3>Time-to-exhaustion forecasts (Holt) </h3><div class="b" style="padding:0"><table><thead><tr><th>Component</th><th>Metric</th><th>Now</th><th>Trend /min</th><th>Reaches 95% in</th></tr></thead><tbody id="fc-rows"></tbody></table></div></div>
+        <div class="card"><h3>Self-healing <span id="rem-mode"></span></h3><div class="b"><div class="kv" id="rem-post"></div><p class="muted small" style="margin-top:10px">Actions run automatically only when the expected clinical harm of acting is lower than waiting for on-call, and every guardrail passes (rate limits, cooldown, approval-required playbooks, P1 blast radius). Everything else waits for an admin's approval.</p></div></div>
+      </div>
+      <div class="card"><h3>Remediation history</h3><div class="b" style="padding:0"><table><thead><tr><th>ID</th><th>Incident</th><th>Action</th><th>Target</th><th>p̂ success</th><th>Harm act / wait</th><th>Status</th><th>Blocked by</th><th></th></tr></thead><tbody id="rem-rows"></tbody></table></div></div>
+    </section>
+
+    <!-- LAB -->
+    <section class="page" id="page-lab">
+      <div class="row"><span class="muted">Inject ground-truth faults into the digital twin (MODE=sim, operator role). Intensity</span><input type="range" id="intensity" min="0.2" max="1" step="0.1" value="1" /><b id="intensity-v">1.0</b><button class="btn a" id="btn-clear">Clear all faults</button><span id="lab-active" class="muted small"></span></div>
+      <div class="faults" id="faults"></div>
+    </section>
+
+    <!-- AUDIT -->
+    <section class="page" id="page-audit">
+      <div class="card"><h3>Tamper-evident audit trail (hash-chained, admin only) <span id="whoami"></span></h3><div class="b" style="padding:0"><table><thead><tr><th>Time</th><th>Event</th><th>Detail</th><th>Hash</th></tr></thead><tbody id="audit-rows"></tbody></table></div></div>
+    </section>
+  </main>
+  <div class="toast-wrap" id="toasts"></div>
+  <script src="app.js"></script>
+</body>
+</html>

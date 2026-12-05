@@ -1,0 +1,29 @@
+{
+  "description": "Default TrackerWave RTLS service topology. edges: [from, to, type]. 'dataflow' = BLE data path, 'call' = request/response dependency (from calls to), 'host' = shared host resources.",
+  "nodes": [
+    { "id": "gw-icu",      "type": "gateway",  "zone": "ICU" },
+    { "id": "gw-nicu",     "type": "gateway",  "zone": "NICU" },
+    { "id": "gw-ed",       "type": "gateway",  "zone": "Emergency" },
+    { "id": "gw-ot",       "type": "gateway",  "zone": "OT" },
+    { "id": "gw-wardb",    "type": "gateway",  "zone": "Ward-B" },
+    { "id": "gw-pharmacy", "type": "gateway",  "zone": "Pharmacy" },
+    { "id": "mosquitto",   "type": "broker",   "container": "mosquitto" },
+    { "id": "rtls-engine", "type": "engine",   "container": "rtls-engine" },
+    { "id": "clickhouse",  "type": "tsdb",     "container": "clickhouse" },
+    { "id": "mysql",       "type": "rdbms",    "container": "mysql" },
+    { "id": "tomcat",      "type": "app",      "container": "tomcat" },
+    { "id": "nginx",       "type": "proxy",    "container": "nginx" },
+    { "id": "host",        "type": "host" }
+  ],
+  "edges": [
+    ["gw-icu", "mosquitto", "dataflow"], ["gw-nicu", "mosquitto", "dataflow"], ["gw-ed", "mosquitto", "dataflow"],
+    ["gw-ot", "mosquitto", "dataflow"], ["gw-wardb", "mosquitto", "dataflow"], ["gw-pharmacy", "mosquitto", "dataflow"],
+    ["mosquitto", "rtls-engine", "dataflow"],
+    ["rtls-engine", "clickhouse", "dataflow"],
+    ["rtls-engine", "mysql", "call"],
+    ["tomcat", "mysql", "call"], ["tomcat", "clickhouse", "call"], ["tomcat", "mosquitto", "call"],
+    ["nginx", "tomcat", "call"],
+    ["host", "mosquitto", "host"], ["host", "rtls-engine", "host"], ["host", "clickhouse", "host"],
+    ["host", "mysql", "host"], ["host", "tomcat", "host"], ["host", "nginx", "host"]
+  ]
+}

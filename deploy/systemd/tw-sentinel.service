@@ -1,0 +1,22 @@
+[Unit]
+Description=TrackerWave Sentinel v4 (RTLS infrastructure monitor)
+After=network-online.target docker.service
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=tw-sentinel
+Group=docker
+WorkingDirectory=/opt/tw-sentinel/backend
+EnvironmentFile=/opt/tw-sentinel/backend/.env
+ExecStart=/usr/bin/node src/index.js
+Restart=always
+RestartSec=5
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/tw-sentinel/backend/data
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

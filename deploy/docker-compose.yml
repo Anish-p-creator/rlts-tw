@@ -1,0 +1,25 @@
+# Self-contained testbed: Sentinel (digital-twin mode) + Prometheus with alert rules.
+#   cd deploy && SENTINEL_TOKEN=$(openssl rand -hex 24) docker compose up --build
+# Dashboard: http://localhost:3000  (paste SENTINEL_TOKEN into the token field)
+# For a real hospital deployment set MODE=live and the MQTT/Prometheus variables (see backend/.env.example).
+services:
+  sentinel:
+    build: { context: .., dockerfile: backend/Dockerfile }
+    environment:
+      MODE: ${MODE:-sim}
+      API_TOKENS: ${SENTINEL_TOKEN:?set SENTINEL_TOKEN (>=16 chars)}:admin
+      METRICS_PUBLIC: "true"          # Prometheus scrapes over the private compose network only
+      REMEDIATION_MODE: ${REMEDIATION_MODE:-dryrun}
+      CANARY_SECRET: ${CANARY_SECRET:-change-me-in-production}
+    ports: ["127.0.0.1:3000:3000"]
+    volumes: [sentinel-data:/data]
+    restart: unless-stopped
+  prometheus:
+    image: prom/prometheus:v2.53.0
+    volumes:
+      - ./prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - ./prometheus/alerts.yml:/etc/prometheus/alerts.yml:ro
+    ports: ["127.0.0.1:9090:9090"]
+    depends_on: [sentinel]
+volumes:
+  sentinel-data: {}

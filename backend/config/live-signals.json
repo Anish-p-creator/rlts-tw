@@ -1,0 +1,19 @@
+{
+  "description": "PromQL per component signal for MODE=live. {name} is replaced with the container name. Remove entries for exporters you do not run. Host metrics need node-exporter; container metrics need cAdvisor; others need the named exporter.",
+  "host": {
+    "cpu": "100 - (avg(irate(node_cpu_seconds_total{mode=\"idle\"}[1m])) * 100)",
+    "mem": "(1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes) * 100",
+    "disk": "max((1 - node_filesystem_avail_bytes{fstype!~\"tmpfs|overlay\"} / node_filesystem_size_bytes{fstype!~\"tmpfs|overlay\"}) * 100)"
+  },
+  "container": {
+    "cpu": "sum(rate(container_cpu_usage_seconds_total{name=\"{name}\"}[1m])) * 100",
+    "mem": "max(container_memory_working_set_bytes{name=\"{name}\"} / clamp_min(container_spec_memory_limit_bytes{name=\"{name}\"}, 1)) * 100"
+  },
+  "components": {
+    "nginx":      { "throughput": "sum(rate(nginx_http_requests_total[1m]))" },
+    "mysql":      { "throughput": "sum(rate(mysql_global_status_questions[1m]))", "latency_ms": "avg(mysql_global_status_innodb_row_lock_time_avg)", "err_rate": "sum(rate(mysql_global_status_aborted_connects[1m])) / clamp_min(sum(rate(mysql_global_status_connections[1m])), 1)" },
+    "mosquitto":  { "throughput": "sum(rate(broker_messages_received[1m]))", "queue": "sum(broker_store_messages_count)" },
+    "clickhouse": { "throughput": "sum(rate(ClickHouseProfileEvents_InsertedRows[1m]))", "err_rate": "sum(rate(ClickHouseProfileEvents_FailedInsertQuery[1m])) / clamp_min(sum(rate(ClickHouseProfileEvents_InsertQuery[1m])), 1)" },
+    "tomcat":     { "throughput": "sum(rate(tomcat_requestcount_total[1m]))", "err_rate": "sum(rate(tomcat_errorcount_total[1m])) / clamp_min(sum(rate(tomcat_requestcount_total[1m])), 1)" }
+  }
+}

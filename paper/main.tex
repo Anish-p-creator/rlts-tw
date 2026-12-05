@@ -1,0 +1,199 @@
+% DRAFT — generated with AI assistance. Rewrite in your own words, verify every claim and
+% reference, and disclose AI-tool use as required by the target venue before submission.
+% Do not make the repository or this draft public before any patent filing (see docs/PATENT_AND_PUBLICATION_SCOPE.md).
+\documentclass[conference]{IEEEtran}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{url}
+
+\begin{document}
+
+\title{Detect Statistically, Page Clinically:\\Silent-Failure Detection, Root-Cause Ranking and Clinical-Impact Triage for Hospital Real-Time Location Systems}
+
+\author{\IEEEauthorblockN{Author One, Author Two}
+\IEEEauthorblockA{Department, Institution, City, Country\\ \{author\}@institution.edu}}
+
+\maketitle
+
+\begin{abstract}
+Hospital real-time location systems (RTLS) support life-safety functions such as infant-abduction
+protection, code-blue responder location and wander prevention. Their failures are often
+\emph{silent}: every process is up and every infrastructure dashboard is green, while locations
+are stale, missing or wrong. Conventional monitoring misses such faults, and purely statistical
+anomaly detection pages so often that on-call staff stop listening. We present \textsc{Sentinel},
+a monitoring system for BLE-based hospital RTLS that (i)~detects silent failures through
+data-path integrity signals (flow conservation across pipeline stages, fixed reference beacons,
+zone staleness) and an HMAC-signed phantom-tag canary with per-stage loss attribution;
+(ii)~ranks root causes with a topology-aware personalised PageRank that uses local evidence,
+edge-direction priors and local-onset temporal precedence; (iii)~prioritises incidents with a
+Clinical Impact Score (CIS) that maps infrastructure anomalies to location-dependent clinical
+functions, weighted by tolerance time and live zone occupancy, and gates paging on sustained
+functional impairment; and (iv)~takes remediation actions only when their expected clinical harm
+is lower than waiting for a human. On a held-out benchmark of 330 faulty and 60 fault-free
+runs from a digital twin of a production RTLS stack, \textsc{Sentinel} detects 96.4\% of faults
+(100\% of silent faults) with 0.42 false pages per hour, localises the root cause at top-1 in
+94.7\% of detected incidents, and recovers ground-truth P1 incidents with 100\% recall
+(Spearman $\rho=0.93$). The system it replaces detected 22.7\% of faults and none of the
+silent ones; a Gaussian $3\sigma$ detector reached full recall at 61 false pages per hour.
+\end{abstract}
+
+\begin{IEEEkeywords}
+real-time location systems, healthcare IoT, AIOps, anomaly detection, root-cause analysis, alarm fatigue, self-healing systems
+\end{IEEEkeywords}
+
+\section{Introduction}
+BLE-based RTLS deployments track staff, patients and equipment in hospitals through zone
+gateways, a message broker, a positioning engine and time-series and relational stores
+behind a web tier. When the RTLS degrades, the effect is clinical: an infant-protection zone that
+stops reporting is a safety event, not an IT ticket. Operating teams usually monitor such stacks
+with container liveness and static thresholds on host metrics. Two problems follow.
+First, many RTLS faults are \emph{silent}: a broker ACL change that rejects gateway publishes, a
+stalled consumer partition in the positioning engine, a gateway that keeps its process alive but
+stops scanning, or a new RF source that shifts positions by metres. None of these trips a
+liveness or CPU alarm. Second, adding statistical anomaly detection everywhere floods on-call
+staff with pages, the alarm-fatigue problem well documented for clinical alarms~\cite{tjc2013alarm}.
+
+This paper makes four contributions:
+\begin{enumerate}
+\item \textbf{Silent-failure detection for RTLS} through data-path integrity signals and a signed
+phantom-tag canary with per-stage attribution and clinical quarantine (\S\ref{sec:integrity}).
+\item \textbf{TA-PPR}, a root-cause ranking for mixed data-flow/call/host topologies (\S\ref{sec:rca}).
+\item \textbf{Clinical Impact Score and paging gate}: detection stays statistical, paging becomes
+clinical (\S\ref{sec:cis}).
+\item \textbf{An open, reproducible benchmark}: a digital twin with 11 ground-truth fault types,
+nuisance events, a tune/test split, baselines and ablations (\S\ref{sec:eval}).
+\end{enumerate}
+
+\section{Related Work}
+\textbf{Log analytics.} Drain~\cite{he2017drain} parses logs online with a fixed-depth tree;
+DeepLog~\cite{du2017deeplog} models log sequences with LSTMs. We use Drain for template novelty and
+add severity capping and Poisson error-burst evidence, so that logs contribute to paging only
+through errors.
+\textbf{Root-cause analysis.} Random-walk ranking over dependency graphs was introduced by
+MonitorRank~\cite{kim2013monitorrank} and developed further by CloudRanger~\cite{wang2018cloudranger} and
+MicroRCA~\cite{wu2020microrca}. These systems target microservice call graphs. RTLS adds
+\emph{data-flow} edges, where a stalled consumer causes back-pressure upstream and starvation
+downstream. Our local-evidence weighting and local-onset precedence address this.
+\textbf{Change detection and forecasting.} We combine robust median/MAD scoring with
+CUSUM~\cite{page1954cusum} and Holt's linear trend~\cite{holt2004forecasting}.
+\textbf{RTLS.} Reference tags at known positions have been used to \emph{improve positioning} since
+LANDMARC~\cite{ni2003landmarc}. We use them continuously as \emph{health} signals.
+% TODO: add a recent systematic review of RTLS in hospitals and alarm-fatigue literature.
+
+\section{System Overview}
+Each tick (1\,s), \textsc{Sentinel} receives a sample: per-component metrics, RTLS flow counts and
+gateway statistics, new log lines (redacted for PHI and secrets before any processing) and canary
+stage observations. Every (component, signal) pair has its own detector. Scores are fused per
+component, a clinical gate decides between paging alarm and silent observation, alarms are grouped
+into incidents, and each open incident is ranked (TA-PPR) and prioritised (CIS). A guarded
+remediation engine then evaluates the incident.
+
+\section{Detection}\label{sec:detect}
+\textbf{Lagged robust detector.} For signal $x_t$, the baseline is the median $m$ and MAD of a window
+of $W{=}180$ samples ending $L{=}30$ samples in the past, with
+$\sigma=\max(1.4826\,\mathrm{MAD},\sigma_{\min})$. The robust score is
+$s_{\mathrm{rob}}=\mathrm{clip}\big((z-z_{\min})/(z_{\max}-z_{\min})\big)$, where $z$ is the
+directional z-score of a 3-sample median. A CUSUM $S_t=\max(0,S_{t-1}+e_t-k)$ captures slow
+drifts, and $s=\max(s_{\mathrm{rob}},\,\mathrm{clip}(S_t/h-1))$. While $s_{\mathrm{rob}}\ge0.4$ the
+baseline is frozen (it ingests $m$), so a long outage does not become normal.
+
+\textbf{Fusion and gate.} The component score is a noisy-OR over the two strongest signals. An alarm
+needs $a_c\ge0.5$ for three ticks \emph{and} an open clinical gate: the EWMA of the component's
+\emph{severity-weighted impairment} $\max_j s_j\cdot\mathrm{sev}_j(x_j)$ must reach 0.15, where
+$\mathrm{sev}_j$ normalises the value against an SLO (e.g.\ 200\,ms$\to$2\,s for latency). Hard
+evidence (dead process, restart, log error burst) opens the gate directly. For memory and disk, a
+Holt forecast of the time to 95\% raises impairment before exhaustion.
+
+\section{Data-Path Integrity and Phantom-Tag Canary}\label{sec:integrity}
+\textbf{Flow conservation.} Over a 10\,s window we track
+$\rho_{\mathrm{acc}}=\sum\mathrm{accepted}/\sum\mathrm{published}$ at the broker,
+$\rho_{\mathrm{con}}=\sum\mathrm{consumed}/\sum\mathrm{accepted}$ at the engine and
+$\rho_{\mathrm{wr}}=\sum\mathrm{written}/\sum\mathrm{positions}$ at the store. A healthy stage
+conserves flow ($\rho\approx1$).
+\textbf{Sensing layer.} For each gateway: message rate, sightings of fixed reference beacons, their
+position error in metres, and the 95th-percentile staleness of location fixes in the zone.
+\textbf{Canary.} Every 5\,s a synthetic sighting carrying an HMAC tag is injected at the ingress.
+Each stage reports when it observes the canary; latency is attributed per stage, and on a 12\,s
+timeout the loss is charged to the first stage that never saw it. Consumers verify the HMAC and
+quarantine canaries from clinical displays, alarms and storage.
+
+\section{Root-Cause Ranking (TA-PPR)}\label{sec:rca}
+On topology $G$ with edge types \{dataflow, call, host\}, the walker moves from $i$ to neighbour
+$j$ with weight $w_{ij}=\pi_{\mathrm{type,dir}}(\epsilon_c+|\rho(h_i,h_j)|)(\epsilon_a+\hat a_j)$,
+where $\hat a_j$ is $j$'s \emph{local-evidence} score (signals that measure $j$ itself, not
+back-pressure or starvation symptoms), $\rho$ the correlation of recent score histories, and
+$\pi$ a direction prior (call: caller$\to$callee 1.0, reverse 0.3; host: container$\to$host 1.0,
+reverse 0.5). A self-loop $\lambda\max(0,\hat a_i-\max_{j\in E(i)}\hat a_j)$ competes only with
+neighbours $E(i)$ that could explain $i$. Personalised PageRank with restart vector
+$\propto\hat a^2+\kappa a^2$ gives $\pi_i$, and the final score is
+$r_i=\pi_i\,(1+\beta e^{-(t_i-t_{\min})/\tau})$, where $t_i$ is the onset of $i$'s own local
+evidence. Using the local onset matters for data-flow stalls: after about two minutes of an engine
+stall, the broker queue fills and shows local symptoms, and an alarm-onset precedence would then
+move the blame upstream.
+
+\section{Clinical Impact Score}\label{sec:cis}
+Each clinical use case $u$ has criticality $\kappa_u\in\{1..5\}$, tolerance $T_u$, served zones
+$Z_u$ and capability-scoped dependencies $(c,w,\mathrm{cap})$. With $a_{c,\mathrm{cap}}$ the
+anomaly of $c$ restricted to the signals of capability cap,
+\begin{align}
+p_u &= 1-\textstyle\prod_{(c,w,\mathrm{cap})}(1-w\,a_{c,\mathrm{cap}}),\qquad f_u=1-e^{-D/T_u},\\
+e_u &= \mathrm{clip}\big(\mathrm{occ}(Z_u)/\mathrm{base}(Z_u),0.2,1.5\big),\\
+\mathrm{CIS} &= 100\Big(1-\textstyle\prod_u\big(1-\tfrac{\kappa_u}{5}p_u f_u e_u\big)\Big),
+\end{align}
+where $D$ is the time since incident onset. Thresholds 60/30/10 map CIS to P1/P2/P3, and P4
+below that. The use-case catalogue (infant protection, code-blue location, wander prevention,
+cold chain, OR workflow, equipment location, hand hygiene, contact tracing) and its parameters are
+author-set and must be validated with clinicians.
+
+\section{Guarded Self-Healing}
+For the top-ranked root cause, an applicable playbook needs supporting evidence and no
+contra-evidence (e.g.\ no gateway reboot while reference-beacon error is high, which points to RF
+interference). Generic restarts wait 30\,s. With $H_{\mathrm{wait}}=\mathrm{CIS}_{\mathrm{now}}\cdot
+\mathrm{MTTR}$ and $H_{\mathrm{act}}=\mathrm{CIS}_{\mathrm{blast}}\cdot d+(1-\hat p)H_{\mathrm{wait}}$,
+where $\hat p$ is a Beta posterior of the playbook's success updated from verified outcomes, the
+action runs only if $H_{\mathrm{act}}<H_{\mathrm{wait}}$, its blast radius would not by itself cause
+a new P1 outage, the root cause is unambiguous (confidence margin $\ge0.15$), rate limits allow it,
+and the playbook does not require approval. Every decision is written to a hash-chained audit log.
+
+\section{Evaluation}\label{sec:eval}
+\textbf{Setup.} A digital twin of a six-zone RTLS stack (13 components) produces diurnal load,
+logs, flow counts and canary observations. Eleven fault types carry a ground-truth root and
+priority; four are silent. Benign nuisance events (backups, deploys, Wi-Fi blips, GC pauses,
+traffic spikes) and shift-change surges add realism. Parameters were tuned on seeds 1--10 and
+frozen; we report seeds 101--130 (330 faulty and 60 fault-free 11-minute runs).
+\textbf{Baselines.} B1: container liveness (the replaced backend); B2: the replaced dashboard's
+static thresholds; B2+: B2 plus SLO rules; B3: per-signal Gaussian $3\sigma$.
+
+\input{results_table.tex}
+
+\textbf{Results.} Table~\ref{tab:main} summarises the results. B1/B2 miss every silent fault. B3
+reaches full recall but pages 61 times per hour. \textsc{Sentinel} keeps 96.4\% recall with 0.42
+false pages per hour; the misses are minor CPU saturations (ground truth P3) that the gate
+deliberately does not page. Without integrity and canary signals, silent-fault recall falls to 50\%
+and P1 recall to 75\%. Local evidence and direction priors raise RCA top-1 from 65.4\% (score
+ranking) and 84.3\% (plain PPR) to 94.7\%. Removing the clinical gate cuts mean delay by 5\,s but
+raises false pages to 24 per hour. In closed-loop runs (auto mode, 110 runs), 57 faults were
+mitigated without a human, 2 of 59 executed actions hit a non-root component, and data-changing
+actions were always escalated.
+
+\section{Threats to Validity and Future Work}
+All results come from a simulator built by the authors, and the clinical parameters and
+ground-truth priorities were set by the authors. Results therefore show behaviour under the
+modelled assumptions, not field performance. We plan (i)~a multi-week shadow deployment in a
+hospital with remediation in dry-run mode and incidents labelled by the operations team, and
+(ii)~a modified-Delphi study with clinicians to set use-case criticality and tolerance. Concurrent
+faults and larger topologies are not yet evaluated.
+
+\section{Conclusion}
+Hospital RTLS failures are clinical-safety events, and many of them are silent. Combining
+data-path integrity, a signed canary, topology-aware root-cause ranking and clinically gated
+paging detects such failures early without flooding on-call staff, and lets self-healing act only
+when it lowers the expected clinical harm.
+
+\section*{Acknowledgment}
+% Acknowledge the internship host (with its permission) and disclose AI-tool assistance per venue policy.
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+\end{document}

@@ -1,0 +1,1416 @@
+{
+  "P-full": {
+    "recall": 0.9636363636363636,
+    "recallSilent": 1,
+    "recallLoud": 0.9428571428571428,
+    "delayMean": 23.349056603773583,
+    "delayMedian": 8,
+    "delayCI": [
+      16.131839622641508,
+      32.133962264150945
+    ],
+    "faPerHour": 0,
+    "normalRunsWithFA": 0,
+    "top1": 0.9150943396226415,
+    "top3": 1,
+    "top1All": 0.8818181818181818,
+    "prioAcc": 0.6363636363636364,
+    "p1Recall": 1,
+    "overTriage": 0,
+    "spearman": 0.9336780232916997,
+    "n": 110,
+    "nNormal": 20,
+    "perFault": {
+      "mysql-deadlock": {
+        "recall": 1,
+        "delay": 6.4,
+        "top1": 0.9,
+        "prio": "P2",
+        "cis": 61.39
+      },
+      "tomcat-memleak": {
+        "recall": 1,
+        "delay": 108.9,
+        "top1": 0.9,
+        "prio": "P2",
+        "cis": 44.7
+      },
+      "nginx-misconfig": {
+        "recall": 1,
+        "delay": 2,
+        "top1": 0.9,
+        "prio": "P1",
+        "cis": 62.81
+      },
+      "mosquitto-acl": {
+        "recall": 1,
+        "delay": 2.1,
+        "top1": 0.9,
+        "prio": "P1",
+        "cis": 100
+      },
+      "mosquitto-crashloop": {
+        "recall": 1,
+        "delay": 0,
+        "top1": 0.9,
+        "prio": "P1",
+        "cis": 100
+      },
+      "engine-stall": {
+        "recall": 1,
+        "delay": 4.2,
+        "top1": 0.9,
+        "prio": "P1",
+        "cis": 100
+      },
+      "clickhouse-oom": {
+        "recall": 1,
+        "delay": 18.3,
+        "top1": 0.9,
+        "prio": "P3",
+        "cis": 22.73
+      },
+      "disk-pressure": {
+        "recall": 1,
+        "delay": 20.9,
+        "top1": 1,
+        "prio": "P1",
+        "cis": 94.02000000000001
+      },
+      "cpu-saturation": {
+        "recall": 0.6,
+        "delay": 54.333333333333336,
+        "top1": 1,
+        "prio": "P4",
+        "cis": 0
+      },
+      "gateway-silent": {
+        "recall": 1,
+        "delay": 7.9,
+        "top1": 0.9,
+        "prio": "P1",
+        "cis": 100
+      },
+      "rf-interference": {
+        "recall": 1,
+        "delay": 44.2,
+        "top1": 0.9,
+        "prio": "P3",
+        "cis": 32.60000000000001
+      }
+    }
+  },
+  "P-no-logs": {
+    "recall": 0.9636363636363636,
+    "recallSilent": 1,
+    "recallLoud": 0.9428571428571428,
+    "delayMean": 23.735849056603772,
+    "delayMedian": 9,
+    "delayCI": [
+      16.875,
+      32.075943396226414
+    ],
+    "faPerHour": 0,
+    "normalRunsWithFA": 0,
+    "top1": 0.9150943396226415,
+    "top3": 1,
+    "top1All": 0.8818181818181818,
+    "prioAcc": 0.6272727272727273,
+    "p1Recall": 1,
+    "overTriage": 0,
+    "spearman": 0.9336780232916997,
+    "n": 110,
+    "nNormal": 20,
+    "perFault": {
+      "mysql-deadlock": {
+        "recall": 1,
+        "delay": 8.7,
+        "top1": 0.9,
+        "prio": "P1",
+        "cis": 61.830000000000005
+      },
+      "tomcat-memleak": {
+        "recall": 1,
+        "delay": 108.9,
+        "top1": 0.9,
+        "prio": "P2",
+        "cis": 44.690000000000005
+      },
+      "nginx-misconfig": {
+        "recall": 1,
+        "delay": 3,
+        "top1": 0.9,
+        "prio": "P1",
+        "cis": 62.82000000000001
+      },
+      "mosquitto-acl": {
+        "recall": 1,
+        "delay": 2.9,
+        "top1": 0.9,
+        "prio": "P1",
+        "cis": 100
+      },
+      "mosquitto-crashloop": {
+        "recall": 1,
+        "delay": 0,
+        "top1": 0.9,
+        "prio": "P1",
+        "cis": 100
+      },
+      "engine-stall": {
+        "recall": 1,
+        "delay": 4.2,
+        "top1": 0.9,
+        "prio": "P1",
+        "cis": 100
+      },
+      "clickhouse-oom": {
+        "recall": 1,
+        "delay": 18.3,
+        "top1": 0.9,
+        "prio": "P3",
+        "cis": 22.73
+      },
+      "disk-pressure": {
+        "recall": 1,
+        "delay": 20.9,
+        "top1": 1,
+        "prio": "P1",
+        "cis": 94.02000000000001
+      },
+      "cpu-saturation": {
+        "recall": 0.6,
+        "delay": 54.333333333333336,
+        "top1": 1,
+        "prio": "P4",
+        "cis": 0
+      },
+      "gateway-silent": {
+        "recall": 1,
+        "delay": 7.9,
+        "top1": 0.9,
+        "prio": "P1",
+        "cis": 100
+      },
+      "rf-interference": {
+        "recall": 1,
+        "delay": 44.2,
+        "top1": 0.9,
+        "prio": "P3",
+        "cis": 32.60000000000001
+      }
+    }
+  },
+  "P-no-integrity": {
+    "recall": 0.7818181818181819,
+    "recallSilent": 0.5,
+    "recallLoud": 0.9428571428571428,
+    "delayMean": 22.75581395348837,
+    "delayMedian": 6.5,
+    "delayCI": [
+      14.638953488372094,
+      33.65377906976744
+    ],
+    "faPerHour": 0,
+    "normalRunsWithFA": 0,
+    "top1": 0.9186046511627907,
+    "top3": 0.9883720930232558,
+    "top1All": 0.7181818181818181,
+    "prioAcc": 0.5181818181818182,
+    "p1Recall": 0.75,
+    "overTriage": 0,
+    "spearman": 0.5684205499899846,
+    "n": 110,
+    "nNormal": 20,
+    "perFault": {
+      "mysql-deadlock": {
+        "recall": 1,
+        "delay": 6.4,
+        "top1": 0.9,
+        "prio": "P2",
+        "cis": 61.39
+      },
+      "tomcat-memleak": {
+        "recall": 1,
+        "delay": 108.9,
+        "top1": 0.9,
+        "prio": "P2",
+        "cis": 44.7
+      },
+      "nginx-misconfig": {
+        "recall": 1,
+        "delay": 2,
+        "top1": 0.9,
+        "prio": "P1",
+        "cis": 62.81
+      },
+      "mosquitto-acl": {
+        "recall": 1,
+        "delay": 2.1,
+        "top1": 0.9,
+        "prio": "P1",
+        "cis": 100
+      },
+      "mosquitto-crashloop": {
+        "recall": 1,
+        "delay": 0,
+        "top1": 0.9,
+        "prio": "P1",
+        "cis": 100
+      },
+      "engine-stall": {
+        "recall": 1,
+        "delay": 4.5,
+        "top1": 0.9,
+        "prio": "P1",
+        "cis": 100
+      },
+      "clickhouse-oom": {
+        "recall": 1,
+        "delay": 18.3,
+        "top1": 0.9,
+        "prio": "P3",
+        "cis": 22.73
+      },
+      "disk-pressure": {
+        "recall": 1,
+        "delay": 20.9,
+        "top1": 1,
+        "prio": "P1",
+        "cis": 94.02000000000001
+      },
+      "cpu-saturation": {
+        "recall": 0.6,
+        "delay": 54.333333333333336,
+        "top1": 1,
+        "prio": "P4",
+        "cis": 0
+      },
+      "gateway-silent": {
+        "recall": 0,
+        "delay": null,
+        "top1": null,
+        "prio": "missed",
+        "cis": null
+      },
+      "rf-interference": {
+        "recall": 0,
+        "delay": null,
+        "top1": null,
+        "prio": "missed",
+        "cis": null
+      }
+    }
+  },
+  "P-no-canary": {
+    "recall": 0.9636363636363636,
+    "recallSilent": 1,
+    "recallLoud": 0.9428571428571428,
+    "delayMean": 23.349056603773583,
+    "delayMedian": 8,
+    "delayCI": [
+      16.39551886792453,
+      31.47311320754717
+    ],
+    "faPerHour": 0,
+    "normalRunsWithFA": 0,
+    "top1": 0.9150943396226415,
+    "top3": 1,
+    "top1All": 0.8818181818181818,
+    "prioAcc": 0.6363636363636364,
+    "p1Recall": 1,
+    "overTriage": 0,
+    "spearman": 0.9121392503316174,
+    "n": 110,
+    "nNormal": 20,
+    "perFault": {
+      "mysql-deadlock": {
+        "recall": 1,
+        "delay": 6.4,
+        "top1": 0.9,
+        "prio": "P2",
+        "cis": 61.39
+      },
+      "tomcat-memleak": {
+        "recall": 1,
+        "delay": 108.9,
+        "top1": 0.9,
+        "prio": "P2",
+        "cis": 44.7
+      },
+      "nginx-misconfig": {
+        "recall": 1,
+        "delay": 2,
+        "top1": 0.9,
+        "prio": "P1",
+        "cis": 62.81
+      },
+      "mosquitto-acl": {
+        "recall": 1,
+        "delay": 2.1,
+        "top1": 0.9,
+        "prio": "P1",
+        "cis": 99.53
+      },
+      "mosquitto-crashloop": {
+        "recall": 1,
+        "delay": 0,
+        "top1": 0.9,
+        "prio": "P1",
+        "cis": 100
+      },
+      "engine-stall": {
+        "recall": 1,
+        "delay": 4.2,
+        "top1": 0.9,
+        "prio": "P1",
+        "cis": 99.68
+      },
+      "clickhouse-oom": {
+        "recall": 1,
+        "delay": 18.3,
+        "top1": 0.9,
+        "prio": "P3",
+        "cis": 22.73
+      },
+      "disk-pressure": {
+        "recall": 1,
+        "delay": 20.9,
+        "top1": 1,
+        "prio": "P1",
+        "cis": 94.02000000000001
+      },
+      "cpu-saturation": {
+        "recall": 0.6,
+        "delay": 54.333333333333336,
+        "top1": 1,
+        "prio": "P4",
+        "cis": 0
+      },
+      "gateway-silent": {
+        "recall": 1,
+        "delay": 7.9,
+        "top1": 0.9,
+        "prio": "P1",
+        "cis": 100
+      },
+      "rf-interference": {
+        "recall": 1,
+        "delay": 44.2,
+        "top1": 0.9,
+        "prio": "P3",
+        "cis": 32.60000000000001
+      }
+    }
+  },
+  "P-no-integrity-no-canary": {
+    "recall": 0.7818181818181819,
+    "recallSilent": 0.5,
+    "recallLoud": 0.9428571428571428,
+    "delayMean": 22.75581395348837,
+    "delayMedian": 6.5,
+    "delayCI": [
+      14.662209302325582,
+      32.08168604651163
+    ],
+    "faPerHour": 0,
+    "normalRunsWithFA": 0,
+    "top1": 0.9186046511627907,
+    "top3": 0.9883720930232558,
+    "top1All": 0.7181818181818181,
+    "prioAcc": 0.5181818181818182,
+    "p1Recall": 0.75,
+    "overTriage": 0,
+    "spearman": 0.5528673301193521,
+    "n": 110,
+    "nNormal": 20,
+    "perFault": {
+      "mysql-deadlock": {
+        "recall": 1,
+        "delay": 6.4,
+        "top1": 0.9,
+        "prio": "P2",
+        "cis": 61.39
+      },
+      "tomcat-memleak": {
+        "recall": 1,
+        "delay": 108.9,
+        "top1": 0.9,
+        "prio": "P2",
+        "cis": 44.7
+      },
+      "nginx-misconfig": {
+        "recall": 1,
+        "delay": 2,
+        "top1": 0.9,
+        "prio": "P1",
+        "cis": 62.81
+      },
+      "mosquitto-acl": {
+        "recall": 1,
+        "delay": 2.1,
+        "top1": 0.9,
+        "prio": "P1",
+        "cis": 99.42
+      },
+      "mosquitto-crashloop": {
+        "recall": 1,
+        "delay": 0,
+        "top1": 0.9,
+        "prio": "P1",
+        "cis": 100
+      },
+      "engine-stall": {
+        "recall": 1,
+        "delay": 4.5,
+        "top1": 0.9,
+        "prio": "P1",
+        "cis": 99.63000000000001
+      },
+      "clickhouse-oom": {
+        "recall": 1,
+        "delay": 18.3,
+        "top1": 0.9,
+        "prio": "P3",
+        "cis": 22.73
+      },
+      "disk-pressure": {
+        "recall": 1,
+        "delay": 20.9,
+        "top1": 1,
+        "prio": "P1",
+        "cis": 94.02000000000001
+      },
+      "cpu-saturation": {
+        "recall": 0.6,
+        "delay": 54.333333333333336,
+        "top1": 1,
+        "prio": "P4",
+        "cis": 0
+      },
+      "gateway-silent": {
+        "recall": 0,
+        "delay": null,
+        "top1": null,
+        "prio": "missed",
+        "cis": null
+      },
+      "rf-interference": {
+        "recall": 0,
+        "delay": null,
+        "top1": null,
+        "prio": "missed",
+        "cis": null
+      }
+    }
+  },
+  "P-rca-score-only": {
+    "recall": 0.9636363636363636,
+    "recallSilent": 1,
+    "recallLoud": 0.9428571428571428,
+    "delayMean": 23.349056603773583,
+    "delayMedian": 8,
+    "delayCI": [
+      16.441509433962263,
+      31.793396226415094
+    ],
+    "faPerHour": 0,
+    "normalRunsWithFA": 0,
+    "top1": 0.6981132075471698,
+    "top3": 0.7830188679245284,
+    "top1All": 0.6727272727272727,
+    "prioAcc": 0.6363636363636364,
+    "p1Recall": 1,
+    "overTriage": 0,
+    "spearman": 0.9336780232916997,
+    "n": 110,
+    "nNormal": 20,
+    "perFault": {
+      "mysql-deadlock": {
+        "recall": 1,
+        "delay": 6.4,
+        "top1": 0.9,
+        "prio": "P2",
+        "cis": 61.39
+      },
+      "tomcat-memleak": {
+        "recall": 1,
+        "delay": 108.9,
+        "top1": 0.9,
+        "prio": "P2",
+        "cis": 44.7
+      },
+      "nginx-misconfig": {
+        "recall": 1,
+        "delay": 2,
+        "top1": 0.7,
+        "prio": "P1",
+        "cis": 62.81
+      },
+      "mosquitto-acl": {
+        "recall": 1,
+        "delay": 2.1,
+        "top1": 0,
+        "prio": "P1",
+        "cis": 100
+      },
+      "mosquitto-crashloop": {
+        "recall": 1,
+        "delay": 0,
+        "top1": 1,
+        "prio": "P1",
+        "cis": 100
+      },
+      "engine-stall": {
+        "recall": 1,
+        "delay": 4.2,
+        "top1": 0,
+        "prio": "P1",
+        "cis": 100
+      },
+      "clickhouse-oom": {
+        "recall": 1,
+        "delay": 18.3,
+        "top1": 1,
+        "prio": "P3",
+        "cis": 22.73
+      },
+      "disk-pressure": {
+        "recall": 1,
+        "delay": 20.9,
+        "top1": 0.9,
+        "prio": "P1",
+        "cis": 94.02000000000001
+      },
+      "cpu-saturation": {
+        "recall": 0.6,
+        "delay": 54.333333333333336,
+        "top1": 0,
+        "prio": "P4",
+        "cis": 0
+      },
+      "gateway-silent": {
+        "recall": 1,
+        "delay": 7.9,
+        "top1": 1,
+        "prio": "P1",
+        "cis": 100
+      },
+      "rf-interference": {
+        "recall": 1,
+        "delay": 44.2,
+        "top1": 1,
+        "prio": "P3",
+        "cis": 32.60000000000001
+      }
+    }
+  },
+  "P-rca-plain-ppr": {
+    "recall": 0.9636363636363636,
+    "recallSilent": 1,
+    "recallLoud": 0.9428571428571428,
+    "delayMean": 23.349056603773583,
+    "delayMedian": 8,
+    "delayCI": [
+      16.253773584905662,
+      30.73702830188679
+    ],
+    "faPerHour": 0,
+    "normalRunsWithFA": 0,
+    "top1": 0.8584905660377359,
+    "top3": 1,
+    "top1All": 0.8272727272727273,
+    "prioAcc": 0.6363636363636364,
+    "p1Recall": 1,
+    "overTriage": 0,
+    "spearman": 0.9336780232916997,
+    "n": 110,
+    "nNormal": 20,
+    "perFault": {
+      "mysql-deadlock": {
+        "recall": 1,
+        "delay": 6.4,
+        "top1": 0.9,
+        "prio": "P2",
+        "cis": 61.39
+      },
+      "tomcat-memleak": {
+        "recall": 1,
+        "delay": 108.9,
+        "top1": 0.9,
+        "prio": "P2",
+        "cis": 44.7
+      },
+      "nginx-misconfig": {
+        "recall": 1,
+        "delay": 2,
+        "top1": 0.7,
+        "prio": "P1",
+        "cis": 62.81
+      },
+      "mosquitto-acl": {
+        "recall": 1,
+        "delay": 2.1,
+        "top1": 1,
+        "prio": "P1",
+        "cis": 100
+      },
+      "mosquitto-crashloop": {
+        "recall": 1,
+        "delay": 0,
+        "top1": 1,
+        "prio": "P1",
+        "cis": 100
+      },
+      "engine-stall": {
+        "recall": 1,
+        "delay": 4.2,
+        "top1": 0.3,
+        "prio": "P1",
+        "cis": 100
+      },
+      "clickhouse-oom": {
+        "recall": 1,
+        "delay": 18.3,
+        "top1": 0.9,
+        "prio": "P3",
+        "cis": 22.73
+      },
+      "disk-pressure": {
+        "recall": 1,
+        "delay": 20.9,
+        "top1": 1,
+        "prio": "P1",
+        "cis": 94.02000000000001
+      },
+      "cpu-saturation": {
+        "recall": 0.6,
+        "delay": 54.333333333333336,
+        "top1": 1,
+        "prio": "P4",
+        "cis": 0
+      },
+      "gateway-silent": {
+        "recall": 1,
+        "delay": 7.9,
+        "top1": 0.9,
+        "prio": "P1",
+        "cis": 100
+      },
+      "rf-interference": {
+        "recall": 1,
+        "delay": 44.2,
+        "top1": 0.9,
+        "prio": "P3",
+        "cis": 32.60000000000001
+      }
+    }
+  },
+  "P-persistence-1": {
+    "recall": 0.9636363636363636,
+    "recallSilent": 1,
+    "recallLoud": 0.9428571428571428,
+    "delayMean": 22.4811320754717,
+    "delayMedian": 7,
+    "delayCI": [
+      16.338443396226413,
+      30.679481132075473
+    ],
+    "faPerHour": 0,
+    "normalRunsWithFA": 0,
+    "top1": 0.9150943396226415,
+    "top3": 1,
+    "top1All": 0.8818181818181818,
+    "prioAcc": 0.6363636363636364,
+    "p1Recall": 1,
+    "overTriage": 0,
+    "spearman": 0.9338400176728957,
+    "n": 110,
+    "nNormal": 20,
+    "perFault": {
+      "mysql-deadlock": {
+        "recall": 1,
+        "delay": 6,
+        "top1": 0.9,
+        "prio": "P2",
+        "cis": 61.339999999999996
+      },
+      "tomcat-memleak": {
+        "recall": 1,
+        "delay": 108.9,
+        "top1": 0.9,
+        "prio": "P2",
+        "cis": 44.7
+      },
+      "nginx-misconfig": {
+        "recall": 1,
+        "delay": 1,
+        "top1": 0.9,
+        "prio": "P1",
+        "cis": 62.54
+      },
+      "mosquitto-acl": {
+        "recall": 1,
+        "delay": 1,
+        "top1": 0.9,
+        "prio": "P1",
+        "cis": 100
+      },
+      "mosquitto-crashloop": {
+        "recall": 1,
+        "delay": 0,
+        "top1": 0.9,
+        "prio": "P1",
+        "cis": 100
+      },
+      "engine-stall": {
+        "recall": 1,
+        "delay": 3.3,
+        "top1": 0.9,
+        "prio": "P1",
+        "cis": 100
+      },
+      "clickhouse-oom": {
+        "recall": 1,
+        "delay": 16.9,
+        "top1": 0.9,
+        "prio": "P3",
+        "cis": 22.32
+      },
+      "disk-pressure": {
+        "recall": 1,
+        "delay": 19.5,
+        "top1": 1,
+        "prio": "P1",
+        "cis": 93.56
+      },
+      "cpu-saturation": {
+        "recall": 0.6,
+        "delay": 54.333333333333336,
+        "top1": 1,
+        "prio": "P4",
+        "cis": 0
+      },
+      "gateway-silent": {
+        "recall": 1,
+        "delay": 5.5,
+        "top1": 0.9,
+        "prio": "P1",
+        "cis": 100
+      },
+      "rf-interference": {
+        "recall": 1,
+        "delay": 43.6,
+        "top1": 0.9,
+        "prio": "P3",
+        "cis": 32.57000000000001
+      }
+    }
+  },
+  "P-no-anticipation": {
+    "recall": 0.8727272727272727,
+    "recallSilent": 1,
+    "recallLoud": 0.8,
+    "delayMean": 25.010416666666668,
+    "delayMedian": 6.5,
+    "delayCI": [
+      18.436979166666667,
+      32.657552083333336
+    ],
+    "faPerHour": 0,
+    "normalRunsWithFA": 0,
+    "top1": 0.9166666666666666,
+    "top3": 1,
+    "top1All": 0.8,
+    "prioAcc": 0.4818181818181818,
+    "p1Recall": 1,
+    "overTriage": 0.05,
+    "spearman": 0.8710662924848989,
+    "n": 110,
+    "nNormal": 20,
+    "perFault": {
+      "mysql-deadlock": {
+        "recall": 1,
+        "delay": 6.4,
+        "top1": 0.9,
+        "prio": "P2",
+        "cis": 61.39
+      },
+      "tomcat-memleak": {
+        "recall": 0,
+        "delay": null,
+        "top1": null,
+        "prio": "missed",
+        "cis": null
+      },
+      "nginx-misconfig": {
+        "recall": 1,
+        "delay": 2,
+        "top1": 0.9,
+        "prio": "P1",
+        "cis": 62.81
+      },
+      "mosquitto-acl": {
+        "recall": 1,
+        "delay": 2.1,
+        "top1": 0.9,
+        "prio": "P1",
+        "cis": 100
+      },
+      "mosquitto-crashloop": {
+        "recall": 1,
+        "delay": 0,
+        "top1": 0.9,
+        "prio": "P1",
+        "cis": 100
+      },
+      "engine-stall": {
+        "recall": 1,
+        "delay": 4.2,
+        "top1": 0.9,
+        "prio": "P1",
+        "cis": 100
+      },
+      "clickhouse-oom": {
+        "recall": 1,
+        "delay": 61.1,
+        "top1": 0.9,
+        "prio": "P2",
+        "cis": 34.97
+      },
+      "disk-pressure": {
+        "recall": 1,
+        "delay": 79.6,
+        "top1": 1,
+        "prio": "P1",
+        "cis": 99.74
+      },
+      "cpu-saturation": {
+        "recall": 0.6,
+        "delay": 54.333333333333336,
+        "top1": 1,
+        "prio": "P4",
+        "cis": 0
+      },
+      "gateway-silent": {
+        "recall": 1,
+        "delay": 7.9,
+        "top1": 0.9,
+        "prio": "P1",
+        "cis": 100
+      },
+      "rf-interference": {
+        "recall": 1,
+        "delay": 44.2,
+        "top1": 0.9,
+        "prio": "P3",
+        "cis": 32.60000000000001
+      }
+    }
+  },
+  "P-no-clinical-gate": {
+    "recall": 1,
+    "recallSilent": 1,
+    "recallLoud": 1,
+    "delayMean": 18.37272727272727,
+    "delayMedian": 7,
+    "delayCI": [
+      14.027272727272727,
+      23.300454545454546
+    ],
+    "faPerHour": 21.121251629726206,
+    "normalRunsWithFA": 1,
+    "top1": 0.8727272727272727,
+    "top3": 0.9727272727272728,
+    "top1All": 0.8727272727272727,
+    "prioAcc": 0.6,
+    "p1Recall": 1,
+    "overTriage": 0.05,
+    "spearman": 0.9028319987292317,
+    "n": 110,
+    "nNormal": 20,
+    "perFault": {
+      "mysql-deadlock": {
+        "recall": 1,
+        "delay": 5,
+        "top1": 0.9,
+        "prio": "P2",
+        "cis": 62.910000000000004
+      },
+      "tomcat-memleak": {
+        "recall": 1,
+        "delay": 75,
+        "top1": 0.8,
+        "prio": "P2",
+        "cis": 36.55
+      },
+      "nginx-misconfig": {
+        "recall": 1,
+        "delay": 5.1,
+        "top1": 0.8,
+        "prio": "P1",
+        "cis": 65.65
+      },
+      "mosquitto-acl": {
+        "recall": 1,
+        "delay": 2.1,
+        "top1": 0.9,
+        "prio": "P1",
+        "cis": 100
+      },
+      "mosquitto-crashloop": {
+        "recall": 1,
+        "delay": 0,
+        "top1": 0.9,
+        "prio": "P1",
+        "cis": 100
+      },
+      "engine-stall": {
+        "recall": 1,
+        "delay": 3.2,
+        "top1": 0.8,
+        "prio": "P1",
+        "cis": 100
+      },
+      "clickhouse-oom": {
+        "recall": 1,
+        "delay": 26.3,
+        "top1": 0.9,
+        "prio": "P3",
+        "cis": 29.65
+      },
+      "disk-pressure": {
+        "recall": 1,
+        "delay": 26.4,
+        "top1": 1,
+        "prio": "P1",
+        "cis": 94.57000000000001
+      },
+      "cpu-saturation": {
+        "recall": 1,
+        "delay": 10.5,
+        "top1": 1,
+        "prio": "P4",
+        "cis": 7.9799999999999995
+      },
+      "gateway-silent": {
+        "recall": 1,
+        "delay": 7.9,
+        "top1": 0.8,
+        "prio": "P1",
+        "cis": 100
+      },
+      "rf-interference": {
+        "recall": 1,
+        "delay": 40.6,
+        "top1": 0.8,
+        "prio": "P3",
+        "cis": 33.1
+      }
+    }
+  },
+  "B1-liveness (v3 backend)": {
+    "recall": 0.09090909090909091,
+    "recallSilent": 0,
+    "recallLoud": 0.14285714285714285,
+    "delayMean": 0,
+    "delayMedian": 0,
+    "delayCI": [
+      0,
+      0
+    ],
+    "faPerHour": 0,
+    "normalRunsWithFA": 0,
+    "top1": 1,
+    "top3": 1,
+    "top1All": 0.09090909090909091,
+    "prioAcc": 0.09090909090909091,
+    "p1Recall": 0.25,
+    "overTriage": 0,
+    "spearman": 0.3776143437325873,
+    "n": 110,
+    "nNormal": 20,
+    "perFault": {
+      "mysql-deadlock": {
+        "recall": 0,
+        "delay": null,
+        "top1": null,
+        "prio": "missed",
+        "cis": null
+      },
+      "tomcat-memleak": {
+        "recall": 0,
+        "delay": null,
+        "top1": null,
+        "prio": "missed",
+        "cis": null
+      },
+      "nginx-misconfig": {
+        "recall": 0,
+        "delay": null,
+        "top1": null,
+        "prio": "missed",
+        "cis": null
+      },
+      "mosquitto-acl": {
+        "recall": 0,
+        "delay": null,
+        "top1": null,
+        "prio": "missed",
+        "cis": null
+      },
+      "mosquitto-crashloop": {
+        "recall": 1,
+        "delay": 0,
+        "top1": 1,
+        "prio": "P1",
+        "cis": null
+      },
+      "engine-stall": {
+        "recall": 0,
+        "delay": null,
+        "top1": null,
+        "prio": "missed",
+        "cis": null
+      },
+      "clickhouse-oom": {
+        "recall": 0,
+        "delay": null,
+        "top1": null,
+        "prio": "missed",
+        "cis": null
+      },
+      "disk-pressure": {
+        "recall": 0,
+        "delay": null,
+        "top1": null,
+        "prio": "missed",
+        "cis": null
+      },
+      "cpu-saturation": {
+        "recall": 0,
+        "delay": null,
+        "top1": null,
+        "prio": "missed",
+        "cis": null
+      },
+      "gateway-silent": {
+        "recall": 0,
+        "delay": null,
+        "top1": null,
+        "prio": "missed",
+        "cis": null
+      },
+      "rf-interference": {
+        "recall": 0,
+        "delay": null,
+        "top1": null,
+        "prio": "missed",
+        "cis": null
+      }
+    }
+  },
+  "B2-static-rules (v3 dashboard)": {
+    "recall": 0.20909090909090908,
+    "recallSilent": 0,
+    "recallLoud": 0.32857142857142857,
+    "delayMean": 157.7391304347826,
+    "delayMedian": 134,
+    "delayCI": [
+      141.7826086956522,
+      181.6141304347826
+    ],
+    "faPerHour": 0,
+    "normalRunsWithFA": 0,
+    "top1": 1,
+    "top3": 1,
+    "top1All": 0.20909090909090908,
+    "prioAcc": 0.1,
+    "p1Recall": 0.25,
+    "overTriage": 0,
+    "spearman": -0.08230045114576713,
+    "n": 110,
+    "nNormal": 20,
+    "perFault": {
+      "mysql-deadlock": {
+        "recall": 0,
+        "delay": null,
+        "top1": null,
+        "prio": "missed",
+        "cis": null
+      },
+      "tomcat-memleak": {
+        "recall": 0,
+        "delay": null,
+        "top1": null,
+        "prio": "missed",
+        "cis": null
+      },
+      "nginx-misconfig": {
+        "recall": 0,
+        "delay": null,
+        "top1": null,
+        "prio": "missed",
+        "cis": null
+      },
+      "mosquitto-acl": {
+        "recall": 0,
+        "delay": null,
+        "top1": null,
+        "prio": "missed",
+        "cis": null
+      },
+      "mosquitto-crashloop": {
+        "recall": 1,
+        "delay": 125,
+        "top1": 1,
+        "prio": "P1",
+        "cis": null
+      },
+      "engine-stall": {
+        "recall": 0,
+        "delay": null,
+        "top1": null,
+        "prio": "missed",
+        "cis": null
+      },
+      "clickhouse-oom": {
+        "recall": 1,
+        "delay": 175.3,
+        "top1": 1,
+        "prio": "P2",
+        "cis": null
+      },
+      "disk-pressure": {
+        "recall": 0.1,
+        "delay": 358,
+        "top1": 1,
+        "prio": "missed",
+        "cis": null
+      },
+      "cpu-saturation": {
+        "recall": 0.2,
+        "delay": 133.5,
+        "top1": 1,
+        "prio": "missed",
+        "cis": null
+      },
+      "gateway-silent": {
+        "recall": 0,
+        "delay": null,
+        "top1": null,
+        "prio": "missed",
+        "cis": null
+      },
+      "rf-interference": {
+        "recall": 0,
+        "delay": null,
+        "top1": null,
+        "prio": "missed",
+        "cis": null
+      }
+    }
+  },
+  "B2+-static-rules+SLO": {
+    "recall": 0.5636363636363636,
+    "recallSilent": 0.25,
+    "recallLoud": 0.7428571428571429,
+    "delayMean": 98.2741935483871,
+    "delayMedian": 95,
+    "delayCI": [
+      88.8850806451613,
+      108.40403225806452
+    ],
+    "faPerHour": 0,
+    "normalRunsWithFA": 0,
+    "top1": 0.8387096774193549,
+    "top3": 0.8387096774193549,
+    "top1All": 0.4727272727272727,
+    "prioAcc": 0.18181818181818182,
+    "p1Recall": 0.5,
+    "overTriage": 0.5,
+    "spearman": -0.056782269270935694,
+    "n": 110,
+    "nNormal": 20,
+    "perFault": {
+      "mysql-deadlock": {
+        "recall": 1,
+        "delay": 64.4,
+        "top1": 1,
+        "prio": "P1",
+        "cis": null
+      },
+      "tomcat-memleak": {
+        "recall": 0,
+        "delay": null,
+        "top1": null,
+        "prio": "missed",
+        "cis": null
+      },
+      "nginx-misconfig": {
+        "recall": 1,
+        "delay": 59,
+        "top1": 1,
+        "prio": "P1",
+        "cis": null
+      },
+      "mosquitto-acl": {
+        "recall": 1,
+        "delay": 59,
+        "top1": 1,
+        "prio": "P1",
+        "cis": null
+      },
+      "mosquitto-crashloop": {
+        "recall": 1,
+        "delay": 125,
+        "top1": 1,
+        "prio": "P1",
+        "cis": null
+      },
+      "engine-stall": {
+        "recall": 0,
+        "delay": null,
+        "top1": null,
+        "prio": "missed",
+        "cis": null
+      },
+      "clickhouse-oom": {
+        "recall": 1,
+        "delay": 121.3,
+        "top1": 1,
+        "prio": "P1",
+        "cis": null
+      },
+      "disk-pressure": {
+        "recall": 1,
+        "delay": 153.9,
+        "top1": 0,
+        "prio": "P1",
+        "cis": null
+      },
+      "cpu-saturation": {
+        "recall": 0.2,
+        "delay": 133.5,
+        "top1": 1,
+        "prio": "missed",
+        "cis": null
+      },
+      "gateway-silent": {
+        "recall": 0,
+        "delay": null,
+        "top1": null,
+        "prio": "missed",
+        "cis": null
+      },
+      "rf-interference": {
+        "recall": 0,
+        "delay": null,
+        "top1": null,
+        "prio": "missed",
+        "cis": null
+      }
+    }
+  },
+  "B3-gaussian-3sigma": {
+    "recall": 1,
+    "recallSilent": 1,
+    "recallLoud": 1,
+    "delayMean": 22.9,
+    "delayMedian": 2,
+    "delayCI": [
+      14.92659090909091,
+      32.566590909090905
+    ],
+    "faPerHour": 52.37643712219983,
+    "normalRunsWithFA": 1,
+    "top1": 0.5636363636363636,
+    "top3": 0.6,
+    "top1All": 0.5636363636363636,
+    "prioAcc": 0.19090909090909092,
+    "p1Recall": 0,
+    "overTriage": 0,
+    "spearman": -0.12479822119890503,
+    "n": 110,
+    "nNormal": 20,
+    "perFault": {
+      "mysql-deadlock": {
+        "recall": 1,
+        "delay": 2.5,
+        "top1": 1,
+        "prio": "P3",
+        "cis": null
+      },
+      "tomcat-memleak": {
+        "recall": 1,
+        "delay": 49.3,
+        "top1": 0.6,
+        "prio": "P3",
+        "cis": null
+      },
+      "nginx-misconfig": {
+        "recall": 1,
+        "delay": 2.4,
+        "top1": 0.3,
+        "prio": "P3",
+        "cis": null
+      },
+      "mosquitto-acl": {
+        "recall": 1,
+        "delay": 2,
+        "top1": 1,
+        "prio": "P3",
+        "cis": null
+      },
+      "mosquitto-crashloop": {
+        "recall": 1,
+        "delay": 1.9,
+        "top1": 1,
+        "prio": "P3",
+        "cis": null
+      },
+      "engine-stall": {
+        "recall": 1,
+        "delay": 1.8,
+        "top1": 0,
+        "prio": "P3",
+        "cis": null
+      },
+      "clickhouse-oom": {
+        "recall": 1,
+        "delay": 3.4,
+        "top1": 1,
+        "prio": "P3",
+        "cis": null
+      },
+      "disk-pressure": {
+        "recall": 1,
+        "delay": 2,
+        "top1": 1,
+        "prio": "P3",
+        "cis": null
+      },
+      "cpu-saturation": {
+        "recall": 1,
+        "delay": 4.5,
+        "top1": 0.3,
+        "prio": "P3",
+        "cis": null
+      },
+      "gateway-silent": {
+        "recall": 1,
+        "delay": 77.6,
+        "top1": 0,
+        "prio": "P3",
+        "cis": null
+      },
+      "rf-interference": {
+        "recall": 1,
+        "delay": 104.5,
+        "top1": 0,
+        "prio": "P3",
+        "cis": null
+      }
+    }
+  }
+}

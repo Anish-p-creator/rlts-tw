@@ -1,0 +1,419 @@
+{
+  "description": "Clinical use-cases served by the RTLS. criticality 1-5 (5 = immediate patient-safety). toleranceSec = how long the function can be degraded before clinical harm becomes likely. deps: component (optionally scoped to a capability via 'signals') with essentiality weight 0-1. Values are defaults for research; they MUST be validated with clinicians (see docs/PATENT_AND_PUBLICATION_SCOPE.md).",
+  "capabilities": {
+    "realtime": [
+      "up",
+      "consume_ratio",
+      "accept_ratio",
+      "canary_loss",
+      "canary_ms",
+      "staleness_p95",
+      "staleness_med",
+      "throughput",
+      "msg_rate",
+      "ref_sightings",
+      "cpu",
+      "restarts",
+      "latency_ms"
+    ],
+    "accuracy": [
+      "ref_error_m"
+    ],
+    "history": [
+      "up",
+      "write_ratio",
+      "err_rate",
+      "latency_ms",
+      "canary_loss",
+      "mem"
+    ],
+    "app": [
+      "up",
+      "err_rate",
+      "latency_ms",
+      "restarts",
+      "mem",
+      "cpu"
+    ],
+    "storage": [
+      "disk"
+    ]
+  },
+  "useCases": [
+    {
+      "id": "infant-protection",
+      "name": "Infant abduction protection",
+      "criticality": 5,
+      "toleranceSec": 5,
+      "zones": [
+        "NICU"
+      ],
+      "deps": [
+        [
+          "gw-nicu",
+          1.0,
+          "realtime"
+        ],
+        [
+          "gw-nicu",
+          0.8,
+          "accuracy"
+        ],
+        [
+          "mosquitto",
+          1.0,
+          "realtime"
+        ],
+        [
+          "rtls-engine",
+          1.0,
+          "realtime"
+        ],
+        [
+          "tomcat",
+          0.3,
+          "app"
+        ],
+        [
+          "host",
+          0.7,
+          "storage"
+        ]
+      ]
+    },
+    {
+      "id": "code-blue-locate",
+      "name": "Code-blue responder location",
+      "criticality": 5,
+      "toleranceSec": 10,
+      "zones": [
+        "ICU",
+        "Emergency"
+      ],
+      "deps": [
+        [
+          "gw-icu",
+          0.6,
+          "realtime"
+        ],
+        [
+          "gw-ed",
+          0.6,
+          "realtime"
+        ],
+        [
+          "gw-icu",
+          0.5,
+          "accuracy"
+        ],
+        [
+          "gw-ed",
+          0.5,
+          "accuracy"
+        ],
+        [
+          "mosquitto",
+          1.0,
+          "realtime"
+        ],
+        [
+          "rtls-engine",
+          1.0,
+          "realtime"
+        ],
+        [
+          "tomcat",
+          0.35,
+          "app"
+        ],
+        [
+          "nginx",
+          0.35,
+          "app"
+        ],
+        [
+          "mysql",
+          0.2,
+          "app"
+        ],
+        [
+          "host",
+          0.7,
+          "storage"
+        ]
+      ]
+    },
+    {
+      "id": "wander-elopement",
+      "name": "Wander / elopement prevention",
+      "criticality": 4,
+      "toleranceSec": 20,
+      "zones": [
+        "Ward-B"
+      ],
+      "nightFactor": 1.4,
+      "deps": [
+        [
+          "gw-wardb",
+          1.0,
+          "realtime"
+        ],
+        [
+          "mosquitto",
+          1.0,
+          "realtime"
+        ],
+        [
+          "rtls-engine",
+          1.0,
+          "realtime"
+        ],
+        [
+          "tomcat",
+          0.3,
+          "app"
+        ],
+        [
+          "host",
+          0.6,
+          "storage"
+        ]
+      ]
+    },
+    {
+      "id": "cold-chain",
+      "name": "Vaccine / blood cold-chain temperature",
+      "criticality": 4,
+      "toleranceSec": 300,
+      "zones": [
+        "Pharmacy"
+      ],
+      "deps": [
+        [
+          "gw-pharmacy",
+          1.0,
+          "realtime"
+        ],
+        [
+          "mosquitto",
+          1.0,
+          "realtime"
+        ],
+        [
+          "rtls-engine",
+          0.8,
+          "realtime"
+        ],
+        [
+          "clickhouse",
+          0.6,
+          "history"
+        ],
+        [
+          "tomcat",
+          0.4,
+          "app"
+        ],
+        [
+          "host",
+          0.6,
+          "storage"
+        ]
+      ]
+    },
+    {
+      "id": "or-workflow",
+      "name": "Operating-theatre workflow tracking",
+      "criticality": 3,
+      "toleranceSec": 60,
+      "zones": [
+        "OT"
+      ],
+      "deps": [
+        [
+          "gw-ot",
+          1.0,
+          "realtime"
+        ],
+        [
+          "mosquitto",
+          0.9,
+          "realtime"
+        ],
+        [
+          "rtls-engine",
+          0.9,
+          "realtime"
+        ],
+        [
+          "mysql",
+          0.7,
+          "app"
+        ],
+        [
+          "tomcat",
+          0.8,
+          "app"
+        ],
+        [
+          "nginx",
+          0.8,
+          "app"
+        ],
+        [
+          "host",
+          0.5,
+          "storage"
+        ]
+      ]
+    },
+    {
+      "id": "equipment-locate",
+      "name": "Equipment location (pumps, wheelchairs)",
+      "criticality": 3,
+      "toleranceSec": 120,
+      "zones": [
+        "ICU",
+        "NICU",
+        "Emergency",
+        "OT",
+        "Ward-B",
+        "Pharmacy"
+      ],
+      "deps": [
+        [
+          "gw-icu",
+          0.2,
+          "realtime"
+        ],
+        [
+          "gw-nicu",
+          0.15,
+          "realtime"
+        ],
+        [
+          "gw-ed",
+          0.2,
+          "realtime"
+        ],
+        [
+          "gw-ot",
+          0.15,
+          "realtime"
+        ],
+        [
+          "gw-wardb",
+          0.2,
+          "realtime"
+        ],
+        [
+          "gw-pharmacy",
+          0.1,
+          "realtime"
+        ],
+        [
+          "mosquitto",
+          0.9,
+          "realtime"
+        ],
+        [
+          "rtls-engine",
+          0.9,
+          "realtime"
+        ],
+        [
+          "clickhouse",
+          0.4,
+          "history"
+        ],
+        [
+          "tomcat",
+          0.9,
+          "app"
+        ],
+        [
+          "nginx",
+          0.9,
+          "app"
+        ],
+        [
+          "mysql",
+          0.6,
+          "app"
+        ],
+        [
+          "host",
+          0.5,
+          "storage"
+        ]
+      ]
+    },
+    {
+      "id": "hand-hygiene",
+      "name": "Hand-hygiene compliance analytics",
+      "criticality": 2,
+      "toleranceSec": 3600,
+      "zones": [
+        "ICU",
+        "Ward-B"
+      ],
+      "deps": [
+        [
+          "clickhouse",
+          1.0,
+          "history"
+        ],
+        [
+          "rtls-engine",
+          0.6,
+          "realtime"
+        ],
+        [
+          "mosquitto",
+          0.6,
+          "realtime"
+        ],
+        [
+          "host",
+          0.5,
+          "storage"
+        ]
+      ]
+    },
+    {
+      "id": "contact-tracing",
+      "name": "Infection-control contact tracing",
+      "criticality": 2,
+      "toleranceSec": 21600,
+      "zones": [],
+      "deps": [
+        [
+          "clickhouse",
+          1.0,
+          "history"
+        ],
+        [
+          "mysql",
+          0.8,
+          "app"
+        ],
+        [
+          "tomcat",
+          0.6,
+          "app"
+        ],
+        [
+          "host",
+          0.8,
+          "storage"
+        ]
+      ]
+    }
+  ],
+  "priorityThresholds": {
+    "P1": 60,
+    "P2": 30,
+    "P3": 10
+  },
+  "assumption": "Safety-critical alarms (infant protection, wander, code-blue) are dispatched by the RTLS engine over MQTT to the nurse-call / pager integration; the web tier (nginx/tomcat/MySQL) provides look-up UIs, acknowledgement and workflow. Edit weights if your deployment differs."
+}

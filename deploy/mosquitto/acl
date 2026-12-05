@@ -1,0 +1,9 @@
+# Gateways may only publish their own sightings and stats; the engine reads them.
+pattern write hospital/ble/%u/sighting
+pattern write hospital/gw/%u/stats
+user rtls-engine
+topic read hospital/ble/+/sighting
+topic write hospital/positions/#
+user tw-sentinel
+topic read hospital/#
+topic write hospital/ble/canary/sighting

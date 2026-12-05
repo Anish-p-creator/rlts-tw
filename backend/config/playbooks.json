@@ -1,0 +1,155 @@
+{
+  "description": "Remediation playbooks. evidence = signals or log-template keywords that must be present on the root-cause candidate. downtimeSec = expected unavailability of the component while the action runs. prior = Beta(a,b) prior on success probability, updated online from verified outcomes. contraSignals = signals that, when anomalous on the target, indicate the action cannot help (e.g. an RF-environment problem is not fixed by rebooting the gateway); the incident is escalated instead.",
+  "humanMttrSec": 600,
+  "verifyWindowSec": 45,
+  "cooldownSec": 120,
+  "genericMinAgeSec": 30,
+  "minRcaMargin": 0.15,
+  "maxPerComponentPer30Min": 2,
+  "maxPerHour": 6,
+  "playbooks": [
+    {
+      "id": "reload-broker-acl",
+      "action": "reload-config",
+      "types": [
+        "broker"
+      ],
+      "evidenceSignals": [
+        "accept_ratio",
+        "err_rate"
+      ],
+      "evidenceLogs": [
+        "Denied PUBLISH",
+        "not authorized"
+      ],
+      "risk": "low",
+      "downtimeSec": 0,
+      "prior": [
+        3,
+        1
+      ],
+      "requiresApproval": false,
+      "runbook": "Restore last-known-good ACL from git and send SIGHUP: docker kill -s HUP mosquitto",
+      "evidenceMode": "all"
+    },
+    {
+      "id": "reboot-gateway",
+      "action": "gateway-reboot",
+      "types": [
+        "gateway"
+      ],
+      "evidenceSignals": [
+        "msg_rate",
+        "ref_sightings",
+        "staleness_p95"
+      ],
+      "evidenceLogs": [
+        "scan timeout"
+      ],
+      "risk": "low",
+      "downtimeSec": 20,
+      "prior": [
+        3,
+        1
+      ],
+      "requiresApproval": false,
+      "runbook": "Power-cycle gateway via PoE switch port or MQTT command topic hospital/gw/<id>/cmd {action: reboot}",
+      "evidenceMode": "any",
+      "contraSignals": [
+        "ref_error_m"
+      ]
+    },
+    {
+      "id": "kill-blocking-tx",
+      "action": "kill-blocking-tx",
+      "types": [
+        "rdbms"
+      ],
+      "evidenceSignals": [
+        "latency_ms",
+        "err_rate"
+      ],
+      "evidenceLogs": [
+        "Lock wait timeout",
+        "DEADLOCK"
+      ],
+      "risk": "medium",
+      "downtimeSec": 0,
+      "prior": [
+        2,
+        1
+      ],
+      "requiresApproval": true,
+      "runbook": "SELECT * FROM sys.innodb_lock_waits; KILL <blocking_pid>;",
+      "evidenceMode": "all"
+    },
+    {
+      "id": "disk-cleanup",
+      "action": "disk-cleanup",
+      "types": [
+        "host"
+      ],
+      "evidenceSignals": [
+        "disk"
+      ],
+      "evidenceLogs": [
+        "No space left"
+      ],
+      "risk": "low",
+      "downtimeSec": 0,
+      "prior": [
+        3,
+        1
+      ],
+      "requiresApproval": false,
+      "runbook": "Truncate rotated container logs, docker image prune -f; never delete database files",
+      "evidenceMode": "any"
+    },
+    {
+      "id": "config-rollback",
+      "action": "config-rollback",
+      "types": [
+        "proxy"
+      ],
+      "evidenceSignals": [
+        "err_rate"
+      ],
+      "evidenceLogs": [
+        "no live upstreams",
+        "upstream"
+      ],
+      "risk": "low",
+      "downtimeSec": 0,
+      "prior": [
+        2,
+        1
+      ],
+      "requiresApproval": false,
+      "runbook": "Roll back nginx config to last-known-good and nginx -s reload",
+      "evidenceMode": "all"
+    },
+    {
+      "id": "restart-container",
+      "action": "restart",
+      "types": [
+        "broker",
+        "engine",
+        "tsdb",
+        "rdbms",
+        "app",
+        "proxy"
+      ],
+      "evidenceSignals": [],
+      "evidenceLogs": [],
+      "risk": "medium",
+      "downtimeSec": 8,
+      "prior": [
+        2,
+        2
+      ],
+      "requiresApproval": false,
+      "runbook": "docker restart <container>",
+      "evidenceMode": "all"
+    }
+  ]
+}
