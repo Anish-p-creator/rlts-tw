@@ -38,13 +38,13 @@ for t in d.tables:
             for x in tcPr.findall(qn('w:tcW')): tcPr.remove(x)
             tcPr.insert(0,el('w:tcW',**{'w:w':new[ci] if ci<len(new) else 1000,'w:type':'dxa'}))
             if ri==0:
-                tcPr.append(el('w:shd',**{'w:val':'clear','w:color':'auto','w:fill':'1F4E79'}))
+                tcPr.append(el('w:shd',**{'w:val':'clear','w:color':'auto','w:fill':'D9E2F3'}))
             tcPr.append(el('w:vAlign',**{'w:val':'center'}))
             for p in cell.paragraphs:
                 pf=p.paragraph_format; pf.space_before=Pt(1); pf.space_after=Pt(1); pf.line_spacing=1.0
                 for r in p.runs:
                     r.font.size=Pt(9); r.font.name='Times New Roman'
-                    if ri==0: r.font.bold=True; r.font.color.rgb=RGBColor(255,255,255)
+                    if ri==0: r.font.bold=True; r.font.color.rgb=RGBColor(0x1F,0x38,0x64)
 # footer with centred page number
 sec=d.sections[0]
 pm=sec._sectPr.find(qn('w:pgMar'))
