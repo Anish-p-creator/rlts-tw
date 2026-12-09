@@ -3,15 +3,15 @@ Sentinel: Silent-Failure Detection, Topology-Aware Root-Cause Ranking and Clinic
 :::
 
 ::: {custom-style="Author"}
-[Author 1 Name]^1^, [Author 2 Name]^2^
+Anish P^1^, Syamasudha Veeragandham^2^
 :::
 
 ::: {custom-style="Affiliation"}
-^1,2^[Department / School], [Institution], [City, State, Country – PIN]
+^1,2^School of Computer Science and Engineering, Vellore Institute of Technology, Vellore, Tamil Nadu, India – 632014
 :::
 
 ::: {custom-style="Affiliation"}
-Email: ^1^[author1\@institution.edu], ^2^[author2\@institution.edu]
+Email: ^1^<anish.p2024@vitstudent.ac.in>, ^2^<syamasudha.v@vit.ac.in>
 :::
 
 ::: {custom-style="Affiliation"}
@@ -489,7 +489,7 @@ The data-path integrity signals were the most important single mechanism, and th
 
 # CRediT authorship contribution statement
 
-**[Author 1 Name]:** Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Data curation, Visualization, Writing – original draft. **[Author 2 Name]:** Conceptualization, Supervision, Methodology, Writing – review & editing, Project administration.
+**Anish P:** Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Data curation, Visualization, Writing – original draft. **Syamasudha Veeragandham:** Conceptualization, Supervision, Methodology, Writing – review & editing, Project administration.
 
 # Funding Statement
 
