@@ -1,0 +1,33 @@
+<!DOCTYPE html><html><head><style>
+body{margin:0;font-family:'Liberation Serif','Times New Roman',serif;background:#fff;width:1300px}
+.wrap{padding:22px 26px}
+.row{display:flex;align-items:stretch;gap:0}
+.b{flex:1;border-radius:8px;color:#fff;padding:10px 8px;text-align:center;font-size:17px;line-height:1.25;display:flex;flex-direction:column;justify-content:center;min-height:86px}
+.b b{font-size:18px;display:block;margin-bottom:3px}
+.b small{font-size:13.5px;opacity:.95}
+.ar{width:34px;display:flex;align-items:center;justify-content:center;color:#1F4E79;font-size:26px}
+.n{background:#1F4E79}.g{background:#2E75B6}.o{background:#C55A11}.t{background:#548235}.p{background:#7030A0}
+.lane{margin-top:16px;border:1.5px dashed #8EA9C1;border-radius:10px;padding:12px 14px 14px;position:relative}
+.lane h4{margin:0 0 10px;font-size:16px;color:#1F4E79;text-align:center}
+.sub{display:flex;gap:12px}
+.s{flex:1;background:#DEEBF7;border:1px solid #9DC3E6;border-radius:7px;padding:8px;font-size:14.5px;text-align:center;color:#1b1b1b;line-height:1.25}
+.s b{display:block;color:#1F4E79;font-size:15px}
+.foot{margin-top:10px;text-align:center;font-size:14px;color:#333}
+</style></head><body><div class="wrap">
+<div class="row">
+ <div class="b n"><b>RTLS telemetry</b><small>metrics · flow counts · gateway stats · logs · canary</small></div><div class="ar">&#9654;</div>
+ <div class="b g"><b>PHI/secret redaction</b><small>before any processing</small></div><div class="ar">&#9654;</div>
+ <div class="b g"><b>Per-signal detection</b><small>lagged median/MAD + CUSUM, frozen baseline</small></div><div class="ar">&#9654;</div>
+ <div class="b g"><b>Fusion &amp; clinical gate</b><small>noisy-OR, severity-weighted impairment, Holt</small></div><div class="ar">&#9654;</div>
+ <div class="b o"><b>Incident</b><small>grouping by topology &amp; time</small></div><div class="ar">&#9654;</div>
+ <div class="b t"><b>Guarded self-healing</b><small>H<sub>act</sub> &lt; H<sub>wait</sub>, verify, audit</small></div>
+</div>
+<div class="lane"><h4>Incident analysis (per open incident, every tick)</h4>
+<div class="sub">
+ <div class="s"><b>Data-path integrity</b>flow conservation ρ<sub>acc</sub>, ρ<sub>con</sub>, ρ<sub>wr</sub>; reference beacons; zone staleness</div>
+ <div class="s"><b>HMAC phantom-tag canary</b>per-stage latency and loss attribution; clinical quarantine</div>
+ <div class="s"><b>TA-PPR root-cause ranking</b>local evidence, direction priors, local-onset precedence</div>
+ <div class="s"><b>Clinical Impact Score</b>use-case criticality × tolerance time × zone occupancy → P1–P4</div>
+</div></div>
+<div class="foot">Detection stays statistical; paging and remediation are decided on clinical impact. All decisions are written to a hash-chained audit log.</div>
+</div></body></html>

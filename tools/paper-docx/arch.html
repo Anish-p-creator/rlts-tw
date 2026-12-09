@@ -1,0 +1,39 @@
+<!DOCTYPE html><html><head><style>body{margin:0;background:#fff;font-family:'Liberation Serif','Times New Roman',serif}</style></head><body>
+<svg width="1300" height="610" viewBox="0 0 1300 610" xmlns="http://www.w3.org/2000/svg" font-family="Liberation Serif, Times New Roman, serif">
+<defs>
+<marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#1F4E79"/></marker>
+<marker id="c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="#C55A11"/></marker>
+</defs>
+<g font-size="17">
+<!-- gateways -->
+<text x="95" y="30" text-anchor="middle" font-weight="bold" fill="#1F4E79">BLE zone gateways</text>
+<g id="gws"></g>
+</g>
+<script>
+const ns='http://www.w3.org/2000/svg',svg=document.querySelector('svg');
+function el(t,a,txt){const e=document.createElementNS(ns,t);for(const k in a)e.setAttribute(k,a[k]);if(txt)e.textContent=txt;svg.appendChild(e);return e}
+function box(x,y,w,h,fill,t1,t2){el('rect',{x,y,width:w,height:h,rx:9,fill,stroke:'none'});el('text',{x:x+w/2,y:y+h/2-(t2?3:-6),'text-anchor':'middle',fill:'#fff','font-size':18,'font-weight':'bold'},t1);if(t2)el('text',{x:x+w/2,y:y+h/2+18,'text-anchor':'middle',fill:'#fff','font-size':14.5},t2)}
+function line(x1,y1,x2,y2,col,dash,mk){el('path',{d:`M${x1},${y1}L${x2},${y2}`,stroke:col,'stroke-width':2.2,fill:'none','stroke-dasharray':dash||'', 'marker-end':mk?`url(#${mk})`:''})}
+const zones=['ICU','NICU','Emergency','OT','Ward-B','Pharmacy'];
+zones.forEach((z,i)=>{const y=48+i*78;box(20,y,150,58,'#2E75B6','gw-'+(['icu','nicu','ed','ot','wardb','pharmacy'][i]),z);line(170,y+29,360,268,'#1F4E79','', 'a')});
+box(365,232,170,72,'#1F4E79','mosquitto','MQTT broker');
+line(535,268,640,268,'#1F4E79','','a');
+box(645,232,170,72,'#1F4E79','rtls-engine','positioning');
+line(815,256,935,170,'#1F4E79','','a');
+box(940,130,170,72,'#1F4E79','clickhouse','time-series store');
+line(815,290,935,370,'#C55A11','7 4','c');
+box(940,340,170,72,'#1F4E79','mysql','relational store');
+box(1130,236,150,64,'#7030A0','tomcat','web / API');
+line(1130,255,1112,185,'#C55A11','7 4','c');line(1130,282,1112,360,'#C55A11','7 4','c');
+el('path',{d:'M1205,236 C1205,40 560,40 470,228',stroke:'#C55A11','stroke-width':2.2,fill:'none','stroke-dasharray':'7 4','marker-end':'url(#c)'});
+box(1130,460,150,60,'#7030A0','nginx','reverse proxy');line(1205,460,1205,302,'#C55A11','7 4','c');
+box(560,470,420,56,'#7F7F7F','host','shared CPU · memory · disk of all containers');
+el('text',{x:770,y:455,'text-anchor':'middle','font-size':14.5,fill:'#555'},'host edges to every container (not drawn)');
+// legend
+const L=[['#1F4E79','','dataflow (BLE data path)'],['#C55A11','7 4','call (request → dependency)']];
+L.forEach((l,i)=>{line(28,560+i*26,78,560+i*26,l[0],l[1]);el('text',{x:88,y:566+i*26,'font-size':15.5,fill:'#222'},l[2])});
+// canary
+el('text',{x:450,y:340,'font-size':15,fill:'#548235','text-anchor':'middle'},'canary: broker stage');
+el('text',{x:730,y:340,'font-size':15,fill:'#548235','text-anchor':'middle'},'canary: engine stage');
+el('text',{x:1025,y:224,'font-size':15,fill:'#548235','text-anchor':'middle'},'canary: db stage');
+</script></svg></body></html>
